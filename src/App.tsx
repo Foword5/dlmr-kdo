@@ -6,7 +6,7 @@ import LoginPage from './pages/LoginPage';
 import SetPasswordPage from './pages/SetPasswordPage';
 import WhoAreYouPage from './pages/WhoAreYouPage';
 import MyListPage from './pages/MyListPage';
-import FamilyPage from './pages/FamilyPage';
+import OthersPage from './pages/OthersPage';
 import PersonListPage from './pages/PersonListPage';
 import ItemPage from './pages/ItemPage';
 import SettingsPage from './pages/SettingsPage';
@@ -35,8 +35,8 @@ export default function App() {
       <Route path="/mot-de-passe" element={<SetPasswordPage />} />
       <Route element={<Protected />}>
         <Route index element={<MyListPage />} />
-        <Route path="famille" element={<FamilyPage />} />
-        <Route path="famille/:personId" element={<PersonListPage />} />
+        <Route path="listes" element={<OthersPage />} />
+        <Route path="listes/:personId" element={<PersonListPage />} />
         <Route path="cadeau/:itemId" element={<ItemPage />} />
         <Route path="parametres" element={<SettingsPage />} />
       </Route>

@@ -11,7 +11,7 @@ import PersonDrawer from '../components/PersonDrawer';
 import WarnAlert from '../components/WarnAlert';
 import { colors } from '../theme';
 
-export default function FamilyPage() {
+export default function OthersPage() {
   const me = useMe();
   const { people, peopleById } = useSession();
   const { myReservations } = useMyReservations();
@@ -63,7 +63,7 @@ export default function FamilyPage() {
         const n = counts.get(p.id) ?? 0;
         const a = alertsByPerson.get(p.id) ?? 0;
         return (
-          <UnstyledButton key={p.id} component={Link} to={`/famille/${p.id}`}>
+          <UnstyledButton key={p.id} component={Link} to={`/listes/${p.id}`}>
             <Card style={{ minHeight: 72 }}>
               <Group wrap="nowrap">
                 <PersonAvatar person={p} size={48} />

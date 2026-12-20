@@ -52,7 +52,7 @@ export default function PersonListPage() {
   const navigate = useNavigate();
 
   if (personId === me.id) return <Navigate to="/" replace />;
-  if (!person) return <Navigate to="/famille" replace />;
+  if (!person) return <Navigate to="/listes" replace />;
 
   const groupsOf = (list: ListItem[]) =>
     sort === 'envie'
@@ -116,12 +116,12 @@ export default function PersonListPage() {
   return (
     <Stack gap="md">
       <div>
-        <BackLink to="/famille" label="Les autres" />
+        <BackLink to="/listes" label="Les autres" />
         <Group wrap="nowrap">
           <PersonAvatar person={person} size={56} />
           <Stack gap={0} style={{ flex: 1 }}>
             <Title order={1}>{person.display_name}</Title>
-            {!person.user_id && <Text c="dimmed" size="sm">Sans compte : la famille remplit sa liste.</Text>}
+            {!person.user_id && <Text c="dimmed" size="sm">Sans compte : les autres remplissent sa liste.</Text>}
           </Stack>
         </Group>
         {!person.user_id && (
@@ -199,7 +199,7 @@ export default function PersonListPage() {
         opened={editing}
         onClose={() => setEditing(false)}
         person={person}
-        onDeleted={() => navigate('/famille', { replace: true })}
+        onDeleted={() => navigate('/listes', { replace: true })}
       />
     </Stack>
   );

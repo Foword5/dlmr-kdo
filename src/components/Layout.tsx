@@ -80,7 +80,7 @@ export default function Layout() {
   }, [pathname, refreshReservations]);
 
   const alertCount = myReservations.filter((r) => r.item && reservationAlert(r.item, r)).length;
-  const onFamily = pathname.startsWith('/famille') || pathname.startsWith('/cadeau');
+  const onOthers = pathname.startsWith('/listes') || pathname.startsWith('/cadeau');
 
   return (
     <AppShell footer={{ height: 60 }} padding={0}>
@@ -93,10 +93,10 @@ export default function Layout() {
         <Group h="100%" gap={0} maw={480} mx="auto" wrap="nowrap">
           <Tab to="/" label="Ma liste" Icon={IconGift} active={pathname === '/'} />
           <Tab
-            to="/famille"
+            to="/listes"
             label="Les autres"
             Icon={IconUsers}
-            active={onFamily}
+            active={onOthers}
             alert={alertCount}
           />
           <Tab

@@ -46,7 +46,7 @@ export default function PersonDrawer({ opened, onClose, person, onDeleted }: Pro
     setBusy(null);
     if (error) return setNameError(errorMessage(error));
     notifications.show({
-      message: person ? 'Modifications enregistrées.' : `${display_name} a été ajouté(e) à la famille.`,
+      message: person ? 'Modifications enregistrées.' : `${display_name} a été ajouté(e).`,
     });
     await refreshPeople();
     onClose();
@@ -66,7 +66,7 @@ export default function PersonDrawer({ opened, onClose, person, onDeleted }: Pro
         message: `Impossible : la liste de ${person.display_name} contient des cadeaux.`,
       });
     }
-    notifications.show({ message: `${person.display_name} a été retiré(e) de la famille.` });
+    notifications.show({ message: `La fiche de ${person.display_name} a été supprimée.` });
     onClose();
     onDeleted?.();
     await refreshPeople();
@@ -89,7 +89,7 @@ export default function PersonDrawer({ opened, onClose, person, onDeleted }: Pro
       <Stack gap="md" maw={480} mx="auto" pb="md">
         {!person && (
           <Text c="dimmed" size="sm">
-            Pour un enfant ou un grand-parent qui ne se connecte pas : toute la famille pourra lui proposer des idées.
+            Pour un enfant ou un grand-parent qui ne se connecte pas : tout le monde pourra lui proposer des idées.
           </Text>
         )}
         <TextInput
@@ -109,15 +109,15 @@ export default function PersonDrawer({ opened, onClose, person, onDeleted }: Pro
 
         {canDelete && (confirmDelete ? (
           <Stack gap="xs">
-            <Text size="sm" ta="center">Retirer {person.display_name} de la famille ?</Text>
+            <Text size="sm" ta="center">Supprimer la fiche de {person.display_name} ?</Text>
             <Button h={48} fullWidth color="red" loading={busy === 'delete'} onClick={remove}>
-              Oui, retirer
+              Oui, supprimer
             </Button>
             <Button h={44} fullWidth variant="subtle" onClick={() => setConfirmDelete(false)}>Annuler</Button>
           </Stack>
         ) : (
           <Button h={44} fullWidth variant="subtle" color="red" onClick={() => setConfirmDelete(true)}>
-            Retirer {person.display_name} de la famille
+            Supprimer la fiche de {person.display_name}
           </Button>
         ))}
       </Stack>

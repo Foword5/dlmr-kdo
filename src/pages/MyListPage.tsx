@@ -23,7 +23,7 @@ export default function MyListPage() {
       <Stack gap={4}>
         <Title order={1}>Ma liste</Title>
         <Text c="dimmed" size="sm">
-          Toute la famille voit ta liste. Toi, tu ne verras jamais qui a réservé quoi, ni les idées des autres.
+          Tout le monde voit ta liste. Toi, tu ne verras jamais qui a réservé quoi, ni les idées des autres.
         </Text>
       </Stack>
 
