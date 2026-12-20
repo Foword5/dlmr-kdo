@@ -80,7 +80,7 @@ export default function Layout() {
   }, [pathname, refreshReservations]);
 
   const alertCount = myReservations.filter((r) => r.item && reservationAlert(r.item, r)).length;
-  const onFamily = pathname.startsWith('/famille') || pathname.startsWith('/cadeau');
+  const onFamily = pathname.startsWith('/famille');
 
   return (
     <AppShell footer={{ height: 60 }} padding={0}>

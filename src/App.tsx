@@ -8,7 +8,6 @@ import WhoAreYouPage from './pages/WhoAreYouPage';
 import MyListPage from './pages/MyListPage';
 import FamilyPage from './pages/FamilyPage';
 import PersonListPage from './pages/PersonListPage';
-import ItemPage from './pages/ItemPage';
 import SettingsPage from './pages/SettingsPage';
 
 export function FullPageLoader() {
@@ -37,7 +36,6 @@ export default function App() {
         <Route index element={<MyListPage />} />
         <Route path="famille" element={<FamilyPage />} />
         <Route path="famille/:personId" element={<PersonListPage />} />
-        <Route path="cadeau/:itemId" element={<ItemPage />} />
         <Route path="parametres" element={<SettingsPage />} />
       </Route>
       <Route path="*" element={<Navigate to="/" replace />} />

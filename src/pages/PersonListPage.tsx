@@ -1,12 +1,13 @@
-import { useState } from 'react';
-import { Link, Navigate, useNavigate, useParams } from 'react-router-dom';
-import { Alert, Badge, Button, Card, Center, Group, Loader, Stack, Text, Title, UnstyledButton } from '@mantine/core';
-import { IconBulb, IconChevronRight, IconMessage, IconPencil } from '@tabler/icons-react';
+import { useEffect, useState } from 'react';
+import { Navigate, useNavigate, useParams, useSearchParams } from 'react-router-dom';
+import { Alert, Badge, Box, Button, Card, Center, Collapse, Group, Loader, Stack, Text, Title, UnstyledButton } from '@mantine/core';
+import { IconBulb, IconMessage, IconPencil, IconPlus } from '@tabler/icons-react';
 import { useMe, useSession } from '../auth/SessionProvider';
 import { groupByCategory, reservationAlert } from '../lib/gift';
 import { useList, type ListItem } from '../lib/useList';
 import BackLink from '../components/BackLink';
 import ItemDrawer from '../components/ItemDrawer';
+import ItemDetails from '../components/ItemDetails';
 import ItemSummary from '../components/ItemSummary';
 import PersonAvatar from '../components/PersonAvatar';
 import PersonDrawer from '../components/PersonDrawer';
@@ -39,6 +40,22 @@ export default function PersonListPage() {
   const [adding, setAdding] = useState(false);
   const [editing, setEditing] = useState(false);
   const navigate = useNavigate();
+  // Cadeau à ouvrir d'office (?cadeau=…, depuis une alerte de « La famille »).
+  const [searchParams] = useSearchParams();
+  const target = searchParams.get('cadeau');
+  const [open, setOpen] = useState<Set<string>>(() => new Set(target ? [target] : []));
+  const toggle = (id: string) =>
+    setOpen((prev) => {
+      const next = new Set(prev);
+      if (!next.delete(id)) next.add(id);
+      return next;
+    });
+
+  useEffect(() => {
+    if (!target || loading) return;
+    setOpen((prev) => (prev.has(target) ? prev : new Set(prev).add(target)));
+    document.getElementById(`cadeau-${target}`)?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }, [target, loading]);
 
   if (personId === me.id) return <Navigate to="/" replace />;
   if (!person) return <Navigate to="/famille" replace />;
@@ -83,12 +100,22 @@ export default function PersonListPage() {
             {group.map((item) => {
               const isIdea = item.created_by !== item.person_id;
               const nComments = item.comment[0]?.count ?? 0;
+              const isOpen = open.has(item.id);
               return (
-                <UnstyledButton key={item.id} component={Link} to={`/cadeau/${item.id}`}>
-                  <Card style={item.reservation?.reserved_by === me.id ? { borderColor: colors.primary } : undefined}>
+                <Card
+                  key={item.id}
+                  id={`cadeau-${item.id}`}
+                  style={item.reservation?.reserved_by === me.id ? { borderColor: colors.primary } : undefined}
+                >
+                  <UnstyledButton
+                    onClick={() => toggle(item.id)}
+                    aria-expanded={isOpen}
+                    aria-label={`${isOpen ? 'Replier' : 'Voir le détail de'} ${item.title}`}
+                    style={{ display: 'block', width: '100%' }}
+                  >
                     <Group wrap="nowrap" align="flex-start">
                       <Stack gap="xs" style={{ flex: 1, minWidth: 0 }}>
-                        <ItemSummary item={item} />
+                        <ItemSummary item={item} full={isOpen} />
                         {isIdea && (
                           <Text size="sm" c="dimmed">
                             💡 Idée de {item.created_by === me.id ? 'toi' : peopleById.get(item.created_by)?.display_name ?? 'quelqu’un'}
@@ -96,7 +123,7 @@ export default function PersonListPage() {
                         )}
                         <Group gap="md">
                           <ReservationLine item={item} meId={me.id} />
-                          {nComments > 0 && (
+                          {nComments > 0 && !isOpen && (
                             <Group gap={4} c="dimmed">
                               <IconMessage size={16} />
                               <Text size="sm">{nComments}</Text>
@@ -104,10 +131,30 @@ export default function PersonListPage() {
                           )}
                         </Group>
                       </Stack>
-                      <IconChevronRight size={22} color={colors.muted} style={{ flexShrink: 0, marginTop: 2 }} />
+                      <Box
+                        aria-hidden
+                        style={{
+                          flexShrink: 0,
+                          width: 36,
+                          height: 36,
+                          borderRadius: 18,
+                          display: 'flex',
+                          alignItems: 'center',
+                          justifyContent: 'center',
+                          backgroundColor: isOpen ? colors.primary : colors.soft,
+                          color: isOpen ? '#fff' : colors.softText,
+                          transition: 'transform 150ms ease, background-color 150ms ease',
+                          transform: isOpen ? 'rotate(45deg)' : undefined,
+                        }}
+                      >
+                        <IconPlus size={20} stroke={2.2} />
+                      </Box>
                     </Group>
-                  </Card>
-                </UnstyledButton>
+                  </UnstyledButton>
+                  <Collapse in={isOpen} transitionDuration={150}>
+                    {isOpen && <ItemDetails item={item} onChanged={refresh} categories={categories} />}
+                  </Collapse>
+                </Card>
               );
             })}
           </Stack>

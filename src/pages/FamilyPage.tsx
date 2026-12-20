@@ -51,7 +51,7 @@ export default function FamilyPage() {
               <Text inherit>
                 « {r.item!.title} » ({owner}){kind === 'modified' ? ' a été modifié depuis ta réservation.' : ' a été retiré de sa liste.'}
               </Text>
-              <Button component={Link} to={`/cadeau/${r.item_id}`} variant="white" color="dark" size="sm" h={44}>
+              <Button component={Link} to={`/famille/${r.item!.person_id}?cadeau=${r.item_id}`} variant="white" color="dark" size="sm" h={44}>
                 Voir le cadeau
               </Button>
             </Stack>
