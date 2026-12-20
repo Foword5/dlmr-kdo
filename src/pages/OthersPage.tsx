@@ -3,23 +3,25 @@ import { Link } from 'react-router-dom';
 import { Badge, Button, Card, Group, Stack, Text, Title, UnstyledButton } from '@mantine/core';
 import { IconChevronRight, IconUserPlus } from '@tabler/icons-react';
 import { useMe, useSession } from '../auth/SessionProvider';
-import { supabase } from '../lib/supabase';
+import { activeItemsQuery } from '../lib/queries';
 import { reservationAlert } from '../lib/gift';
 import { useMyReservations } from '../components/Layout';
 import PersonAvatar from '../components/PersonAvatar';
 import PersonDrawer from '../components/PersonDrawer';
 import WarnAlert from '../components/WarnAlert';
+import { useOnline } from '../lib/useOnline';
 import { colors } from '../theme';
 
 export default function OthersPage() {
   const me = useMe();
+  const online = useOnline();
   const { people, peopleById } = useSession();
   const { myReservations } = useMyReservations();
   const [counts, setCounts] = useState<Map<string, number>>(new Map());
   const [adding, setAdding] = useState(false);
 
   useEffect(() => {
-    supabase.from('item').select('person_id').eq('status', 'active').then(({ data }) => {
+    activeItemsQuery().then(({ data }) => {
       const m = new Map<string, number>();
       for (const { person_id } of (data ?? []) as { person_id: string }[]) m.set(person_id, (m.get(person_id) ?? 0) + 1);
       setCounts(m);
@@ -81,9 +83,9 @@ export default function OthersPage() {
         );
       })}
 
-      <Button variant="light" leftSection={<IconUserPlus size={20} />} h={48} onClick={() => setAdding(true)}>
+      {online && <Button variant="light" leftSection={<IconUserPlus size={20} />} h={48} onClick={() => setAdding(true)}>
         Ajouter quelqu'un
-      </Button>
+      </Button>}
 
       <PersonDrawer opened={adding} onClose={() => setAdding(false)} />
     </Stack>

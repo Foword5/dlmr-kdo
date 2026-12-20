@@ -56,8 +56,10 @@ Cloudflare Workers (projet `kdo`), connecté au dépôt GitHub (Workers & Pages 
 ## PWA
 
 - Installable (« Ajouter à l'écran d'accueil ») : `public/manifest.webmanifest`, icônes dans `public/icons/` (cadeau Fluent Emoji, MIT, sur fond prune).
-- Service worker écrit à la main, sans dépendance : `public/sw.js`, enregistré **en production seulement** (`src/main.tsx`). Pages : réseau d'abord puis cache ; `assets/`, avatars, icônes : cache d'abord. **Les données Supabase ne sont jamais mises en cache.**
-- Hors connexion : écran « Pas de connexion » par-dessus l'appli (`OfflineScreen`) ; si la page elle-même n'est pas en cache, `public/offline.html`. Si l'appli a été ouverte hors ligne, elle se recharge au retour du réseau.
+- Service worker écrit à la main, sans dépendance : `public/sw.js`, enregistré **en production seulement** (`src/main.tsx`). Pages : réseau d'abord puis cache ; `assets/` (+ polices du CSS), avatars, icônes : cache d'abord (`ignoreVary`).
+- **Consultation hors connexion (lecture seule)** : les lectures Supabase (`GET /rest/v1/…`) passent en « réseau d'abord » et une copie est gardée (cache `kdo-data`). Une fois connecté et en ligne, l'appli précharge toutes les listes, fiches cadeau, commentaires et avatars (`src/lib/offlineData.ts`, au plus toutes les 5 min). **Toutes les lectures passent par `src/lib/queries.ts`** pour que le préchargement produise exactement les mêmes requêtes que les écrans. Les écritures ne sont jamais mises en cache.
+- Hors connexion : bandeau « Hors connexion » (`OfflineBanner`) et **tous les boutons d'action masqués** (`useOnline()`). Sans aucune copie : écran `OfflineScreen` ; si la page elle-même n'est pas en cache, `public/offline.html`. Ouverte hors ligne, l'appli se recharge au retour du réseau.
+- **Déconnexion = copie `kdo-data` effacée** (elle contient les réservations et commentaires du compte : le compte suivant sur le même téléphone ne doit pas les voir).
 - `public/_headers` : `sw.js` et le manifeste en `no-cache` (sinon les mises à jour tardent).
 - Tester : `npm run build && npx vite preview` (le service worker n'est pas actif avec `npm run dev`). Changer `VERSION` dans `sw.js` si `offline.html` ou la liste `SHELL_FILES` change.
 

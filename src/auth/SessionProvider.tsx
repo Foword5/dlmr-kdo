@@ -2,6 +2,8 @@ import { createContext, useCallback, useContext, useEffect, useMemo, useRef, use
 import type { Session } from '@supabase/supabase-js';
 import { useNavigate } from 'react-router-dom';
 import { supabase, initialAuthLinkType } from '../lib/supabase';
+import { peopleQuery } from '../lib/queries';
+import { clearOfflineData } from '../lib/offlineData';
 import type { Person } from '../lib/types';
 
 interface SessionContextValue {
@@ -12,6 +14,8 @@ interface SessionContextValue {
   people: Person[];
   peopleById: Map<string, Person>;
   refreshPeople: () => Promise<void>;
+  /** La liste des personnes n'a pas pu être lue (hors connexion, sans copie). */
+  peopleError: boolean;
 }
 
 const SessionContext = createContext<SessionContextValue | null>(null);
@@ -24,6 +28,7 @@ export function SessionProvider({ children }: { children: ReactNode }) {
   const [sessionLoaded, setSessionLoaded] = useState(false);
   const [people, setPeople] = useState<Person[]>([]);
   const [peopleLoaded, setPeopleLoaded] = useState(false);
+  const [peopleError, setPeopleError] = useState(false);
   const userId = session?.user.id ?? null;
 
   useEffect(() => {
@@ -37,17 +42,16 @@ export function SessionProvider({ children }: { children: ReactNode }) {
     });
     const { data } = supabase.auth.onAuthStateChange((event, s) => {
       setSession(s);
+      if (event === 'SIGNED_OUT') void clearOfflineData();
       if (event === 'PASSWORD_RECOVERY') navigateRef.current('/mot-de-passe');
     });
     return () => data.subscription.unsubscribe();
   }, []);
 
   const refreshPeople = useCallback(async () => {
-    const { data, error } = await supabase
-      .from('person')
-      .select('id, display_name, avatar, user_id')
-      .order('display_name');
+    const { data, error } = await peopleQuery();
     if (!error) setPeople(data as Person[]);
+    setPeopleError(!!error);
     setPeopleLoaded(true);
   }, []);
 
@@ -70,8 +74,9 @@ export function SessionProvider({ children }: { children: ReactNode }) {
       people,
       peopleById: new Map(people.map((p) => [p.id, p])),
       refreshPeople,
+      peopleError,
     };
-  }, [session, sessionLoaded, people, peopleLoaded, userId, refreshPeople]);
+  }, [session, sessionLoaded, people, peopleLoaded, peopleError, userId, refreshPeople]);
 
   return <SessionContext.Provider value={value}>{children}</SessionContext.Provider>;
 }

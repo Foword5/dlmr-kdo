@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from 'react';
-import { supabase } from './supabase';
+import { listQuery } from './queries';
 import { errorMessage } from './gift';
 import type { ItemWithReservation } from './types';
 
@@ -18,10 +18,7 @@ export function useList(personId: string | undefined) {
 
   const refresh = useCallback(async () => {
     if (!personId) return;
-    const { data, error } = await supabase
-      .from('item')
-      .select('*, reservation(*), comment(count)')
-      .eq('person_id', personId);
+    const { data, error } = await listQuery(personId);
     setError(error ? errorMessage(error) : null);
     setItems((data ?? []) as ListItem[]);
     setLoading(false);

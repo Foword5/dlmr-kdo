@@ -5,6 +5,7 @@ import { notifications } from '@mantine/notifications';
 import { IconExternalLink } from '@tabler/icons-react';
 import { useMe, useSession } from '../auth/SessionProvider';
 import { supabase } from '../lib/supabase';
+import { commentsQuery, itemQuery } from '../lib/queries';
 import { errorMessage, reservationAlert } from '../lib/gift';
 import type { GiftComment, ItemWithReservation } from '../lib/types';
 import BackLink from '../components/BackLink';
@@ -13,12 +14,14 @@ import PriorityBadge from '../components/PriorityBadge';
 import RemoveDrawer from '../components/RemoveDrawer';
 import WarnAlert from '../components/WarnAlert';
 import { useMyReservations } from '../components/Layout';
+import { useOnline } from '../lib/useOnline';
 import { colors } from '../theme';
 
 const dateFmt = new Intl.DateTimeFormat('fr-FR', { day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit' });
 
 export default function ItemPage() {
   const me = useMe();
+  const online = useOnline();
   const { itemId } = useParams();
   const { peopleById } = useSession();
   const { refreshReservations } = useMyReservations();
@@ -33,8 +36,8 @@ export default function ItemPage() {
   const load = useCallback(async () => {
     if (!itemId) return;
     const [{ data: it }, { data: cs }] = await Promise.all([
-      supabase.from('item').select('*, reservation(*)').eq('id', itemId).maybeSingle(),
-      supabase.from('comment').select('*').eq('item_id', itemId).order('created_at'),
+      itemQuery(itemId),
+      commentsQuery(itemId),
     ]);
     setItem((it as ItemWithReservation | null) ?? null);
     setComments((cs ?? []) as GiftComment[]);
@@ -114,7 +117,7 @@ export default function ItemPage() {
         </Stack>
       </div>
 
-      {alert === 'modified' && (
+      {online && alert === 'modified' && (
         <WarnAlert title="Modifié depuis ta réservation">
           <Stack gap={8}>
             <Text inherit>Relis le détail ci-dessous pour vérifier que ça te convient toujours.</Text>
@@ -124,7 +127,7 @@ export default function ItemPage() {
           </Stack>
         </WarnAlert>
       )}
-      {item.status === 'unwanted' && reservedByMe && (
+      {online && item.status === 'unwanted' && reservedByMe && (
         <WarnAlert title={`${ownerName} n'en veut plus`}>
           <Stack gap={8}>
             <Text inherit>Tu peux libérer ta réservation, ou la garder si tu l'as déjà acheté.</Text>
@@ -166,7 +169,7 @@ export default function ItemPage() {
         </Stack>
       </Card>
 
-      {isAuthor && active && (
+      {online && isAuthor && active && (
         <Group grow gap="sm">
           <Button variant="light" h={48} onClick={() => setEditing(true)}>Modifier</Button>
           <Button variant="default" h={48} onClick={() => setRemoving(true)}>Retirer</Button>
@@ -175,14 +178,14 @@ export default function ItemPage() {
 
       {!isMine && (
         <>
-          {active && !r && (
+          {online && active && !r && (
             <Button fullWidth h={52} loading={busy} onClick={reserve}>Je le réserve</Button>
           )}
           {active && r && reservedByMe && (
             <Card style={{ background: colors.soft, borderColor: colors.soft }}>
               <Stack gap="sm">
                 <Text fw={700} c={colors.softText}>Tu l'as réservé ✓</Text>
-                <Button variant="default" h={44} loading={busy} onClick={release}>Annuler ma réservation</Button>
+                {online && <Button variant="default" h={44} loading={busy} onClick={release}>Annuler ma réservation</Button>}
               </Stack>
             </Card>
           )}
@@ -207,7 +210,7 @@ export default function ItemPage() {
                     </Text>
                     <Text style={{ whiteSpace: 'pre-line', overflowWrap: 'anywhere' }}>{c.body}</Text>
                   </Stack>
-                  {c.author_id === me.id && (
+                  {online && c.author_id === me.id && (
                     <Anchor component="button" type="button" size="sm" c="dimmed" onClick={() => deleteComment(c.id)}>
                       Supprimer
                     </Anchor>
@@ -215,16 +218,20 @@ export default function ItemPage() {
                 </Group>
               </Card>
             ))}
-            <Textarea
-              placeholder="Écrire un commentaire…"
-              autosize
-              minRows={2}
-              value={newComment}
-              onChange={(e) => setNewComment(e.currentTarget.value)}
-            />
-            <Button h={48} variant="light" loading={sending} disabled={!newComment.trim()} onClick={sendComment}>
-              Envoyer
-            </Button>
+            {online && (
+              <>
+              <Textarea
+                placeholder="Écrire un commentaire…"
+                autosize
+                minRows={2}
+                value={newComment}
+                onChange={(e) => setNewComment(e.currentTarget.value)}
+              />
+              <Button h={48} variant="light" loading={sending} disabled={!newComment.trim()} onClick={sendComment}>
+                Envoyer
+              </Button>
+              </>
+            )}
           </Stack>
         </>
       )}

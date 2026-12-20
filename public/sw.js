@@ -1,10 +1,19 @@
 // Service worker de l'appli (PWA). Écrit à la main, sans dépendance.
 // - Pages : réseau d'abord, sinon la dernière version en cache, sinon offline.html.
 // - Fichiers statiques (assets/ hachés, avatars, icônes) : cache d'abord.
-// - Rien d'autre (API Supabase notamment) n'est mis en cache : les données
-//   viennent toujours du serveur ; hors connexion, l'appli affiche un écran dédié.
+// - Lectures Supabase (GET /rest/v1/…) : réseau d'abord, copie gardée pour la
+//   consultation hors connexion (cache kdo-data, vidé par l'appli à la déconnexion).
+//   Les écritures (POST, PATCH, DELETE) ne passent jamais par le cache.
 // Changer VERSION force la réinstallation (ex. si offline.html change).
-const VERSION = 'v1';
+const VERSION = 'v3';
+const DATA = 'kdo-data';
+
+// Clé de cache : l'URL + l'en-tête Accept (un même filtre peut demander un objet ou une liste).
+const dataKey = (request) => {
+  const url = new URL(request.url);
+  url.searchParams.set('kdo_accept', request.headers.get('accept') ?? '');
+  return url.toString();
+};
 const SHELL = `kdo-shell-${VERSION}`;
 const STATIC = 'kdo-static';
 const SHELL_FILES = ['/offline.html', '/favicon.svg', '/icons/icon-192.png'];
@@ -17,9 +26,14 @@ async function cacheShell(response) {
   const shell = await caches.open(SHELL);
   await shell.put('/', response.clone());
   const keep = new Set(assetsIn(html));
+  // Polices référencées par le CSS (chargées en différé, donc pas encore vues au 1er passage).
+  for (const css of [...keep].filter((u) => u.endsWith('.css'))) {
+    const text = await fetch(css).then((r) => (r.ok ? r.text() : '')).catch(() => '');
+    for (const m of text.matchAll(/url\((?:["']?)(\/assets\/[^)"']+\.woff2)/g)) keep.add(m[1]);
+  }
   const statics = await caches.open(STATIC);
   await Promise.all([...keep].map(async (url) => {
-    if (!(await statics.match(url))) await statics.add(url).catch(() => {});
+    if (!(await statics.match(url, { ignoreVary: true }))) await statics.add(url).catch(() => {});
   }));
   for (const req of await statics.keys()) {
     const path = new URL(req.url).pathname;
@@ -49,7 +63,28 @@ self.addEventListener('activate', (event) => {
 self.addEventListener('fetch', (event) => {
   const { request } = event;
   const url = new URL(request.url);
-  if (request.method !== 'GET' || url.origin !== self.location.origin) return;
+  if (request.method !== 'GET') return;
+
+  if (url.pathname.startsWith('/rest/v1/')) {
+    event.respondWith((async () => {
+      const key = dataKey(request);
+      try {
+        const res = await fetch(request);
+        if (res.ok) {
+          const copy = res.clone();
+          event.waitUntil(caches.open(DATA).then((c) => c.put(key, copy)));
+        }
+        return res;
+      } catch (err) {
+        const cached = await caches.match(key, { ignoreVary: true });
+        if (cached) return cached;
+        throw err;
+      }
+    })());
+    return;
+  }
+
+  if (url.origin !== self.location.origin) return;
 
   if (request.mode === 'navigate') {
     event.respondWith((async () => {
@@ -60,7 +95,7 @@ self.addEventListener('fetch', (event) => {
         }
         return res;
       } catch {
-        return (await caches.match('/')) ?? (await caches.match('/offline.html'));
+        return (await caches.match('/', { ignoreVary: true })) ?? (await caches.match('/offline.html', { ignoreVary: true }));
       }
     })());
     return;
@@ -68,7 +103,7 @@ self.addEventListener('fetch', (event) => {
 
   if (/^\/(assets|avatars|icons)\//.test(url.pathname) || url.pathname === '/favicon.svg') {
     event.respondWith((async () => {
-      const cached = await caches.match(request);
+      const cached = await caches.match(request, { ignoreVary: true });
       if (cached) return cached;
       const res = await fetch(request);
       if (res.ok) {

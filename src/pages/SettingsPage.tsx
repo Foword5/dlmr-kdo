@@ -9,8 +9,10 @@ import { errorMessage } from '../lib/gift';
 import PersonAvatar from '../components/PersonAvatar';
 import PersonDrawer from '../components/PersonDrawer';
 
+import { useOnline } from '../lib/useOnline';
 export default function SettingsPage() {
   const me = useMe();
+  const online = useOnline();
   const { session } = useSession();
   const [editing, setEditing] = useState(false);
   const [busy, setBusy] = useState(false);
@@ -44,13 +46,15 @@ export default function SettingsPage() {
               <Text c="dimmed" size="sm" truncate>{session?.user.email}</Text>
             </Stack>
           </Group>
-          <Button variant="light" h={48} leftSection={<IconPencil size={20} />} onClick={() => setEditing(true)}>
-            Changer mon nom ou image
-          </Button>
+          {online && (
+            <Button variant="light" h={48} leftSection={<IconPencil size={20} />} onClick={() => setEditing(true)}>
+              Changer mon nom ou image
+            </Button>
+          )}
         </Stack>
       </Card>
 
-      <Card>
+      {online && <Card>
         <form onSubmit={form.onSubmit(changePassword)}>
           <Stack gap="md">
             <Title order={2}>Mot de passe</Title>
@@ -59,7 +63,7 @@ export default function SettingsPage() {
             <Button type="submit" h={48} loading={busy}>Changer mon mot de passe</Button>
           </Stack>
         </form>
-      </Card>
+      </Card>}
 
       <Button
         variant="default"

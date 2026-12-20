@@ -3,7 +3,10 @@ import { Link, Outlet, useLocation, useOutletContext } from 'react-router-dom';
 import { AppShell, Box, Group, Indicator, Text, UnstyledButton } from '@mantine/core';
 import { IconGift, IconSettings, IconUsers, type Icon as TablerIcon } from '@tabler/icons-react';
 import { useMe } from '../auth/SessionProvider';
-import { supabase } from '../lib/supabase';
+import { myReservationsQuery } from '../lib/queries';
+import { prefetchAll } from '../lib/offlineData';
+import { useOnline } from '../lib/useOnline';
+import OfflineBanner from './OfflineBanner';
 import { reservationAlert } from '../lib/gift';
 import type { Item, Reservation } from '../lib/types';
 import { colors } from '../theme';
@@ -68,16 +71,19 @@ export default function Layout() {
   const [myReservations, setMyReservations] = useState<MyReservation[]>([]);
 
   const refreshReservations = useCallback(async () => {
-    const { data } = await supabase
-      .from('reservation')
-      .select('*, item(*)')
-      .eq('reserved_by', me.id);
-    setMyReservations((data ?? []) as MyReservation[]);
+    const { data, error } = await myReservationsQuery(me.id);
+    if (!error) setMyReservations((data ?? []) as MyReservation[]);
   }, [me.id]);
 
   useEffect(() => {
     void refreshReservations();
   }, [pathname, refreshReservations]);
+
+  // Copie pour la consultation hors connexion : au démarrage et à chaque retour du réseau.
+  const online = useOnline();
+  useEffect(() => {
+    if (online) void prefetchAll(me.id);
+  }, [online, me.id]);
 
   const alertCount = myReservations.filter((r) => r.item && reservationAlert(r.item, r)).length;
   const onOthers = pathname.startsWith('/listes') || pathname.startsWith('/cadeau');
@@ -85,6 +91,7 @@ export default function Layout() {
   return (
     <AppShell footer={{ height: 60 }} padding={0}>
       <AppShell.Main>
+        {!online && <OfflineBanner />}
         <Box maw={480} mx="auto" px={20} py={20}>
           <Outlet context={{ myReservations, refreshReservations } satisfies LayoutContext} />
         </Box>

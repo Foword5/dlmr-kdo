@@ -7,10 +7,12 @@ import { useList, type ListItem } from '../lib/useList';
 import ItemDrawer from '../components/ItemDrawer';
 import RemoveDrawer from '../components/RemoveDrawer';
 import ItemSummary from '../components/ItemSummary';
+import { useOnline } from '../lib/useOnline';
 import { colors } from '../theme';
 
 export default function MyListPage() {
   const me = useMe();
+  const online = useOnline();
   const { items, loading, error, refresh, categories } = useList(me.id);
   const [drawerOpen, setDrawerOpen] = useState(false);
   const [editItem, setEditItem] = useState<ListItem | null>(null);
@@ -27,9 +29,11 @@ export default function MyListPage() {
         </Text>
       </Stack>
 
-      <Button leftSection={<IconPlus size={20} />} fullWidth h={52} onClick={() => openDrawer(null)}>
-        Ajouter un souhait
-      </Button>
+      {online && (
+        <Button leftSection={<IconPlus size={20} />} fullWidth h={52} onClick={() => openDrawer(null)}>
+          Ajouter un souhait
+        </Button>
+      )}
 
       {error && <Alert color="red">{error}</Alert>}
       {loading ? (
@@ -49,10 +53,12 @@ export default function MyListPage() {
                       Voir le lien ↗
                     </Anchor>
                   )}
-                  <Group grow gap="sm">
-                    <Button variant="light" h={44} onClick={() => openDrawer(item)}>Modifier</Button>
-                    <Button variant="default" h={44} onClick={() => setRemoving(item)}>Retirer</Button>
-                  </Group>
+                  {online && (
+                    <Group grow gap="sm">
+                      <Button variant="light" h={44} onClick={() => openDrawer(item)}>Modifier</Button>
+                      <Button variant="default" h={44} onClick={() => setRemoving(item)}>Retirer</Button>
+                    </Group>
+                  )}
                 </Stack>
               </Card>
             ))}
