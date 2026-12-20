@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { Link, Navigate, useNavigate, useParams } from 'react-router-dom';
 import { Alert, Badge, Button, Card, Center, Group, Loader, SegmentedControl, Stack, Text, Title, UnstyledButton } from '@mantine/core';
-import { IconBulb, IconChevronRight, IconMessage, IconPencil } from '@tabler/icons-react';
+import { IconBulb, IconChevronDown, IconChevronRight, IconChevronUp, IconMessage, IconPencil } from '@tabler/icons-react';
 import { useMe, useSession } from '../auth/SessionProvider';
 import { groupByCategory, groupByPriority, reservationAlert } from '../lib/gift';
 import { useListSort, type ListSort } from '../lib/useListSort';
@@ -41,14 +41,22 @@ export default function PersonListPage() {
   const [adding, setAdding] = useState(false);
   const [editing, setEditing] = useState(false);
   const [sort, setSort] = useListSort();
+  // Section « réservés » : ouverte/fermée, gardée le temps de la visite (retour d'une page cadeau).
+  const [showReserved, setShowReservedState] = useState(() => sessionStorage.getItem('kdo.showReserved') === '1');
+  const setShowReserved = (f: (v: boolean) => boolean) =>
+    setShowReservedState((v) => {
+      const next = f(v);
+      sessionStorage.setItem('kdo.showReserved', next ? '1' : '0');
+      return next;
+    });
   const navigate = useNavigate();
 
   if (personId === me.id) return <Navigate to="/" replace />;
   if (!person) return <Navigate to="/famille" replace />;
 
-  const groups =
+  const groupsOf = (list: ListItem[]) =>
     sort === 'envie'
-      ? groupByPriority(items).map(([priority, group]) => ({
+      ? groupByPriority(list).map(([priority, group]) => ({
           key: String(priority),
           header: priority ? (
             <PriorityBadge priority={priority} />
@@ -57,11 +65,53 @@ export default function PersonListPage() {
           ),
           items: group,
         }))
-      : groupByCategory(items).map(([category, group]) => ({
+      : groupByCategory(list).map(([category, group]) => ({
           key: category ?? '',
           header: <Text fw={700} c="dimmed" size="sm" tt="uppercase">{category ?? 'Sans catégorie'}</Text>,
           items: group,
         }));
+
+  const renderGroups = (list: ListItem[]) =>
+    groupsOf(list).map(({ key, header, items: group }) => (
+      <Stack key={key} gap="sm">
+        {header}
+        {group.map((item) => {
+          const isIdea = item.created_by !== item.person_id;
+          const nComments = item.comment[0]?.count ?? 0;
+          return (
+            <UnstyledButton key={item.id} component={Link} to={`/cadeau/${item.id}`}>
+              <Card style={item.reservation?.reserved_by === me.id ? { borderColor: colors.primary } : undefined}>
+                <Group wrap="nowrap" align="flex-start">
+                  <Stack gap="xs" style={{ flex: 1, minWidth: 0 }}>
+                    <ItemSummary item={item} showCategory={sort === 'envie'} />
+                    {isIdea && (
+                      <Text size="sm" c="dimmed">
+                        💡 Idée de {item.created_by === me.id ? 'toi' : peopleById.get(item.created_by)?.display_name ?? 'quelqu’un'}
+                      </Text>
+                    )}
+                    <Group gap="md">
+                      <ReservationLine item={item} meId={me.id} />
+                      {nComments > 0 && (
+                        <Group gap={4} c="dimmed">
+                          <IconMessage size={16} />
+                          <Text size="sm">{nComments}</Text>
+                        </Group>
+                      )}
+                    </Group>
+                  </Stack>
+                  <IconChevronRight size={22} color={colors.muted} style={{ flexShrink: 0, marginTop: 2 }} />
+                </Group>
+              </Card>
+            </UnstyledButton>
+          );
+        })}
+      </Stack>
+    ));
+
+  // Réservés (par n'importe qui) : en bas, cachés par défaut.
+  const available = items.filter((i) => !i.reservation);
+  const reserved = items.filter((i) => i.reservation);
+  const reservedAlerts = reserved.filter((i) => i.reservation!.reserved_by === me.id && reservationAlert(i, i.reservation!)).length;
 
   return (
     <Stack gap="md">
@@ -111,41 +161,30 @@ export default function PersonListPage() {
       ) : items.length === 0 ? (
         <Card><Text c="dimmed" ta="center">Rien sur cette liste pour l'instant.</Text></Card>
       ) : (
-        groups.map(({ key, header, items: group }) => (
-          <Stack key={key} gap="sm">
-            {header}
-            {group.map((item) => {
-              const isIdea = item.created_by !== item.person_id;
-              const nComments = item.comment[0]?.count ?? 0;
-              return (
-                <UnstyledButton key={item.id} component={Link} to={`/cadeau/${item.id}`}>
-                  <Card style={item.reservation?.reserved_by === me.id ? { borderColor: colors.primary } : undefined}>
-                    <Group wrap="nowrap" align="flex-start">
-                      <Stack gap="xs" style={{ flex: 1, minWidth: 0 }}>
-                        <ItemSummary item={item} showCategory={sort === 'envie'} />
-                        {isIdea && (
-                          <Text size="sm" c="dimmed">
-                            💡 Idée de {item.created_by === me.id ? 'toi' : peopleById.get(item.created_by)?.display_name ?? 'quelqu’un'}
-                          </Text>
-                        )}
-                        <Group gap="md">
-                          <ReservationLine item={item} meId={me.id} />
-                          {nComments > 0 && (
-                            <Group gap={4} c="dimmed">
-                              <IconMessage size={16} />
-                              <Text size="sm">{nComments}</Text>
-                            </Group>
-                          )}
-                        </Group>
-                      </Stack>
-                      <IconChevronRight size={22} color={colors.muted} style={{ flexShrink: 0, marginTop: 2 }} />
-                    </Group>
-                  </Card>
-                </UnstyledButton>
-              );
-            })}
-          </Stack>
-        ))
+        <>
+          {available.length === 0 && (
+            <Card><Text c="dimmed" ta="center">Tout est déjà réservé !</Text></Card>
+          )}
+          <Stack gap="md">{renderGroups(available)}</Stack>
+          {reserved.length > 0 && (
+            <Button
+              variant="default"
+              h={48}
+              mt="xs"
+              onClick={() => setShowReserved((v) => !v)}
+              rightSection={showReserved ? <IconChevronUp size={18} /> : <IconChevronDown size={18} />}
+              aria-expanded={showReserved}
+            >
+              <Group gap={8} wrap="nowrap">
+                {showReserved
+                  ? 'Masquer les cadeaux réservés'
+                  : `Voir ${reserved.length === 1 ? 'le cadeau déjà réservé' : `les ${reserved.length} cadeaux déjà réservés`}`}
+                {reservedAlerts > 0 && <Badge color={colors.badge} radius="xl">{reservedAlerts}</Badge>}
+              </Group>
+            </Button>
+          )}
+          {showReserved && <Stack gap="md">{renderGroups(reserved)}</Stack>}
+        </>
       )}
 
       <ItemDrawer
