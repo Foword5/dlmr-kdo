@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#6A3F86" />
+  <title>Pas de connexion · Liste de cadeaux</title>
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+  <style>
+    body { margin: 0; min-height: 100dvh; display: flex; align-items: center; justify-content: center;
+           background: #F7F5F9; color: #231B2A; font-family: system-ui, -apple-system, sans-serif; }
+    main { max-width: 360px; padding: 24px; text-align: center; }
+    img { width: 88px; height: 88px; border-radius: 20px; }
+    h1 { font-size: 26px; margin: 20px 0 8px; }
+    p { font-size: 17px; line-height: 1.4; color: #625A6B; margin: 0 0 24px; }
+    button { width: 100%; height: 52px; border: 0; border-radius: 6px; background: #6A3F86; color: #fff;
+             font-size: 17px; font-weight: 600; cursor: pointer; }
+  </style>
+</head>
+<body>
+  <main>
+    <img src="/icons/icon-192.png" alt="" />
+    <h1>Pas de connexion</h1>
+    <p>L'appli a besoin d'Internet pour afficher les listes. Vérifie le Wi-Fi ou les données mobiles.</p>
+    <button type="button" onclick="location.reload()">Réessayer</button>
+  </main>
+  <script>addEventListener('online', () => location.reload());</script>
+</body>
+</html>

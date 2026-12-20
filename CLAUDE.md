@@ -53,6 +53,14 @@ Cloudflare Workers (projet `kdo`), connecté au dépôt GitHub (Workers & Pages 
 - Routing SPA : la config Wrangler doit avoir `assets.directory = "./dist"` et `assets.not_found_handling = "single-page-application"` (sinon un rechargement sur une route profonde renvoie 404). Pas de `.htaccess`.
 - **Domaine `kdo.delamare.eu`** : un Worker ne peut utiliser un domaine perso que si la zone DNS est sur Cloudflare. Les serveurs DNS de `delamare.eu` sont donc confiés à Cloudflare (le domaine reste enregistré chez OVH), avec **tous les enregistrements existants recopiés, dont les MX/SPF/DKIM des e-mails OVH** (utilisés pour le SMTP). Puis Worker › Settings › Domains & Routes › Custom domain `kdo.delamare.eu`.
  
+## PWA
+
+- Installable (« Ajouter à l'écran d'accueil ») : `public/manifest.webmanifest`, icônes dans `public/icons/` (cadeau Fluent Emoji, MIT, sur fond prune).
+- Service worker écrit à la main, sans dépendance : `public/sw.js`, enregistré **en production seulement** (`src/main.tsx`). Pages : réseau d'abord puis cache ; `assets/`, avatars, icônes : cache d'abord. **Les données Supabase ne sont jamais mises en cache.**
+- Hors connexion : écran « Pas de connexion » par-dessus l'appli (`OfflineScreen`) ; si la page elle-même n'est pas en cache, `public/offline.html`. Si l'appli a été ouverte hors ligne, elle se recharge au retour du réseau.
+- `public/_headers` : `sw.js` et le manifeste en `no-cache` (sinon les mises à jour tardent).
+- Tester : `npm run build && npx vite preview` (le service worker n'est pas actif avec `npm run dev`). Changer `VERSION` dans `sw.js` si `offline.html` ou la liste `SHELL_FILES` change.
+
 ## Exploitation
  
 - Plan gratuit Supabase : pas de restauration point-in-time → prévoir un `pg_dump` régulier.

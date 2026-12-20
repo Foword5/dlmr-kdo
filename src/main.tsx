@@ -9,11 +9,13 @@ import '@mantine/notifications/styles.css';
 import { theme, cssVariablesResolver } from './theme';
 import { SessionProvider } from './auth/SessionProvider';
 import App from './App';
+import OfflineScreen from './components/OfflineScreen';
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
     <MantineProvider theme={theme} cssVariablesResolver={cssVariablesResolver} forceColorScheme="light">
       <Notifications position="top-center" />
+      <OfflineScreen />
       <BrowserRouter>
         <SessionProvider>
           <App />
@@ -22,3 +24,10 @@ createRoot(document.getElementById('root')!).render(
     </MantineProvider>
   </StrictMode>,
 );
+
+// PWA : service worker en production uniquement (en dev, il garderait d'anciennes versions en cache).
+if (import.meta.env.PROD && 'serviceWorker' in navigator) {
+  window.addEventListener('load', () => {
+    void navigator.serviceWorker.register('/sw.js');
+  });
+}

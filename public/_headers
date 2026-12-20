@@ -1,0 +1,8 @@
+# En-têtes HTTP servis par Cloudflare Workers (assets statiques).
+# Le service worker et le manifeste doivent être revérifiés à chaque visite.
+/sw.js
+  Cache-Control: no-cache
+/manifest.webmanifest
+  Cache-Control: no-cache
+/assets/*
+  Cache-Control: public, max-age=31536000, immutable
