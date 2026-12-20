@@ -11,6 +11,8 @@ export const colors = {
   soft: '#EEE6F4',
   softText: '#57326F',
   badge: '#C2410C',
+  heart: '#D6336C',
+  heartEmpty: '#D9CFE0',
   warnBg: '#FDF0DC',
   warnText: '#7A4208',
   warnBorder: '#EBC386',

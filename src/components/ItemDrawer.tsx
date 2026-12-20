@@ -3,7 +3,8 @@ import { Autocomplete, Button, Drawer, Stack, Text, Textarea, TextInput } from '
 import { useForm } from '@mantine/form';
 import { notifications } from '@mantine/notifications';
 import { supabase } from '../lib/supabase';
-import { errorMessage, isValidUrl, normalizeUrl, PRIORITIES } from '../lib/gift';
+import { errorMessage, isValidUrl, normalizeUrl } from '../lib/gift';
+import HeartRating from './HeartRating';
 import type { Item, Priority } from '../lib/types';
 
 interface Props {
@@ -97,25 +98,9 @@ export default function ItemDrawer({ opened, onClose, onSaved, personId, item, c
           />
           <Textarea label="Description" placeholder="Taille, couleur, modèle…" autosize minRows={2} {...form.getInputProps('description')} />
           <TextInput label="Lien" placeholder="https://…" inputMode="url" {...form.getInputProps('url')} />
-          <Stack gap={8}>
+          <Stack gap={4}>
             <Text fw={500} size="md">Envie</Text>
-            {([1, 2, 3] as Priority[]).map((p) => {
-              const selected = form.values.priority === p;
-              return (
-                <Button
-                  key={p}
-                  variant={selected ? 'filled' : 'default'}
-                  color={PRIORITIES[p].color}
-                  fullWidth
-                  h={48}
-                  justify="flex-start"
-                  onClick={() => form.setFieldValue('priority', selected ? null : p)}
-                  aria-pressed={selected}
-                >
-                  {PRIORITIES[p].label}
-                </Button>
-              );
-            })}
+            <HeartRating value={form.values.priority} onChange={(p) => form.setFieldValue('priority', p)} />
           </Stack>
           <Button type="submit" fullWidth h={52} loading={saving}>
             {item ? 'Enregistrer' : 'Ajouter'}

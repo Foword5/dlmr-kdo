@@ -1,11 +1,13 @@
 import type { Item, Priority, Reservation } from './types';
-import { colors } from '../theme';
 
-export const PRIORITIES: Record<Priority, { label: string; color: string }> = {
-  1: { label: "J'en rêve", color: colors.badge },
-  2: { label: "J'aimerais bien", color: colors.primary },
-  3: { label: "Si vous êtes à court d'idées", color: colors.muted },
+// Niveau d'envie, affiché en cœurs (3 = « J'en rêve »). En base : priority 1..3.
+export const PRIORITIES: Record<Priority, { label: string; hearts: 1 | 2 | 3 }> = {
+  1: { label: "J'en rêve", hearts: 3 },
+  2: { label: "J'aimerais bien", hearts: 2 },
+  3: { label: "Si vous êtes à court d'idées", hearts: 1 },
 };
+
+export const heartsToPriority = (hearts: number): Priority => (4 - hearts) as Priority;
 
 export type ReservationAlert = 'modified' | 'unwanted' | null;
 

@@ -55,7 +55,7 @@ Une fois rattachée, la personne ne voit plus que ce qu'elle a ajouté elle-mêm
 | Catégorie | non | Texte libre. Suggestions = catégories **visibles** déjà utilisées sur cette liste. |
 | Description | non | |
 | Lien | non | URL |
-| Priorité | non | 1 = « J'en rêve », 2 = « J'aimerais bien », 3 = « Si vous êtes à court d'idées » |
+| Priorité (« envie », saisie en 1 à 3 cœurs) | non | 1 = « J'en rêve » (3 cœurs), 2 = « J'aimerais bien » (2), 3 = « Si vous êtes à court d'idées » (1) |
 
 - Un cadeau n'est modifiable que par **celui qui l'a créé**.
 - Une catégorie n'est pas une entité séparée : elle vit sur le cadeau, donc **elle hérite de sa visibilité**. Une catégorie inventée par Marie sur une idée pour Paul n'apparaît jamais chez Paul.
