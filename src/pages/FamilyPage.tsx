@@ -37,7 +37,7 @@ export default function FamilyPage() {
   return (
     <Stack gap="md">
       <Stack gap={4}>
-        <Title order={1}>La famille</Title>
+        <Title order={1}>Les autres</Title>
         <Text c="dimmed" size="sm">
           Réserve un cadeau ou propose une idée : la personne concernée n'en saura rien.
         </Text>

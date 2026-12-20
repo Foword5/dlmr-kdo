@@ -1,4 +1,4 @@
-# Cadeaux Delamare
+# Liste de cadeaux (famille Delamare)
 
 Petite appli web familiale pour gérer des listes de Noël : chacun a sa liste, la famille réserve des cadeaux, propose des idées et commente, sans que la personne concernée ne le voie.
 

@@ -94,7 +94,7 @@ export default function Layout() {
           <Tab to="/" label="Ma liste" Icon={IconGift} active={pathname === '/'} />
           <Tab
             to="/famille"
-            label="La famille"
+            label="Les autres"
             Icon={IconUsers}
             active={onFamily}
             alert={alertCount}

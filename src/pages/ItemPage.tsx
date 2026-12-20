@@ -61,7 +61,7 @@ export default function ItemPage() {
   if (item === null) {
     return (
       <Stack>
-        <BackLink to="/famille" label="La famille" />
+        <BackLink to="/famille" label="Les autres" />
         <Card><Text ta="center" c="dimmed">Ce cadeau n'existe plus.</Text></Card>
       </Stack>
     );

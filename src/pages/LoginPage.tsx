@@ -48,7 +48,7 @@ export default function LoginPage() {
 
   return (
     <AuthCard
-      title="Cadeaux Delamare"
+      title="Liste de cadeaux"
       subtitle={mode === 'login' ? 'Connecte-toi pour voir les listes de la famille.' : 'On t’envoie un lien pour choisir un nouveau mot de passe.'}
     >
       <form onSubmit={form.onSubmit(submit)}>

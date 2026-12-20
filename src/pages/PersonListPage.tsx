@@ -116,7 +116,7 @@ export default function PersonListPage() {
   return (
     <Stack gap="md">
       <div>
-        <BackLink to="/famille" label="La famille" />
+        <BackLink to="/famille" label="Les autres" />
         <Group wrap="nowrap">
           <PersonAvatar person={person} size={56} />
           <Stack gap={0} style={{ flex: 1 }}>
