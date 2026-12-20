@@ -73,7 +73,7 @@ export default function PersonDrawer({ opened, onClose, person, onDeleted }: Pro
   }
 
   const title = !person
-    ? "Ajouter quelqu'un sans compte"
+    ? "Ajouter quelqu'un"
     : isMe ? 'Mon nom et mon image' : `Modifier ${person.display_name}`;
 
   return (

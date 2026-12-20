@@ -71,7 +71,6 @@ export default function OthersPage() {
                   <Text fw={700} size="lg">{p.display_name}</Text>
                   <Text c="dimmed" size="sm">
                     {n === 0 ? 'Aucun cadeau' : n === 1 ? '1 cadeau' : `${n} cadeaux`}
-                    {!p.user_id && ' · sans compte'}
                   </Text>
                 </Stack>
                 {a > 0 && <Badge color={colors.badge} radius="xl">{a}</Badge>}
@@ -83,7 +82,7 @@ export default function OthersPage() {
       })}
 
       <Button variant="light" leftSection={<IconUserPlus size={20} />} h={48} onClick={() => setAdding(true)}>
-        Ajouter quelqu'un sans compte
+        Ajouter quelqu'un
       </Button>
 
       <PersonDrawer opened={adding} onClose={() => setAdding(false)} />

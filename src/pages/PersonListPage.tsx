@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { Link, Navigate, useNavigate, useParams } from 'react-router-dom';
-import { Alert, Badge, Button, Card, Center, Group, Loader, SegmentedControl, Stack, Text, Title, UnstyledButton } from '@mantine/core';
+import { ActionIcon, Alert, Badge, Button, Card, Center, Group, Loader, SegmentedControl, Stack, Text, Title, UnstyledButton } from '@mantine/core';
 import { IconBulb, IconChevronDown, IconChevronRight, IconChevronUp, IconMessage, IconPencil } from '@tabler/icons-react';
 import { useMe, useSession } from '../auth/SessionProvider';
 import { groupByCategory, groupByPriority, reservationAlert } from '../lib/gift';
@@ -119,16 +119,19 @@ export default function PersonListPage() {
         <BackLink to="/listes" label="Les autres" />
         <Group wrap="nowrap">
           <PersonAvatar person={person} size={56} />
-          <Stack gap={0} style={{ flex: 1 }}>
-            <Title order={1}>{person.display_name}</Title>
-            {!person.user_id && <Text c="dimmed" size="sm">Sans compte : les autres remplissent sa liste.</Text>}
-          </Stack>
+          <Title order={1} style={{ flex: 1, minWidth: 0, overflowWrap: 'anywhere' }}>{person.display_name}</Title>
+          {!person.user_id && (
+            <ActionIcon
+              variant="light"
+              size={44}
+              radius="xl"
+              aria-label={`Modifier le nom ou l'image de ${person.display_name}`}
+              onClick={() => setEditing(true)}
+            >
+              <IconPencil size={20} />
+            </ActionIcon>
+          )}
         </Group>
-        {!person.user_id && (
-          <Button variant="light" h={44} mt="sm" fullWidth leftSection={<IconPencil size={18} />} onClick={() => setEditing(true)}>
-            Modifier le nom ou l'image
-          </Button>
-        )}
       </div>
 
       <Text size="sm" px={12} py={10} style={{ background: colors.soft, color: colors.softText, borderRadius: 6 }}>
