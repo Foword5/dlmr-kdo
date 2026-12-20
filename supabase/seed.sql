@@ -34,4 +34,4 @@ insert into public.item (person_id, created_by, title, category, description, ur
   ('aaaaaaaa-0000-0000-0000-000000000002', 'aaaaaaaa-0000-0000-0000-000000000002', 'Une écharpe', 'Vêtements', 'Bleu marine, pas de laine (ça gratte)', null, 2),
   ('aaaaaaaa-0000-0000-0000-000000000002', 'aaaaaaaa-0000-0000-0000-000000000001', 'Des places de concert', null, 'Idée de Marie : il en parle tout le temps', null, null),
   ('aaaaaaaa-0000-0000-0000-000000000001', 'aaaaaaaa-0000-0000-0000-000000000001', 'Un pull en laine', 'Vêtements', 'Taille M', 'https://example.com/pull', 2),
-  ('aaaaaaaa-0000-0000-0000-000000000003', 'aaaaaaaa-0000-0000-0000-000000000001', 'Un album photo de la famille', null, null, null, 1);
+  ('aaaaaaaa-0000-0000-0000-000000000003', 'aaaaaaaa-0000-0000-0000-000000000001', 'Un album photo de la famille', null, null, null, null);
