@@ -7,9 +7,9 @@ Petite app web familiale pour gérer des listes de cadeaux. Usage privé : quelq
 - **Front** : Vite + React + TypeScript (SPA, `react-router-dom`)
 - **Backend** : Supabase Cloud (région UE) — Postgres + Auth + éventuellement Storage
 - **Client** : `@supabase/supabase-js`, appelé directement depuis le navigateur avec la clé `anon`
-- **Hébergement** : **Cloudflare Pages** (offre gratuite), relié au dépôt GitHub
-  - Cloudflare build le projet à chaque push (`npm run build`) et sert `dist/` ; HTTPS automatique
-  - Domaine `delamare.eu` enregistré chez OVH (l'hébergement OVH n'est plus utilisé pour l'appli)
+- **Hébergement** : **Cloudflare Workers** (assets statiques, offre gratuite), relié au dépôt GitHub `Foword5/dlmr-kdo`
+  - Cloudflare build le projet à chaque push (`npm run build`) puis `npx wrangler deploy` sert `dist/` ; HTTPS automatique
+  - Adresse publique : **`https://kdo.delamare.eu`** (domaine enregistré chez OVH, DNS gérés par Cloudflare)
  
 ## Contraintes impératives
  
@@ -26,7 +26,7 @@ Petite app web familiale pour gérer des listes de cadeaux. Usage privé : quelq
 - Inscriptions publiques **désactivées** dans Supabase ; les comptes sont créés/invités depuis le dashboard.
 - Email + mot de passe (magic link possible).
 - SMTP perso à configurer (adresse e-mail OVH incluse, `ssl0.ovh.net:465`) — le SMTP par défaut de Supabase est réservé aux tests.
-- Supabase › Authentication › URL Configuration : Site URL = adresse publique de l'appli (domaine à décider, voir Déploiement), Redirect URLs incluant `http://localhost:5173` et les URLs de preview Cloudflare (`https://*.<projet>.pages.dev`).
+- Supabase › Authentication › URL Configuration : Site URL `https://kdo.delamare.eu`, Redirect URLs incluant `http://localhost:5173` et les URLs de preview Cloudflare (`https://*-kdo.<compte>.workers.dev`).
 - Toutes les routes sauf `/login` (et reset mot de passe) sont protégées par une garde de session.
  
 ## Fonctionnalités et schéma
@@ -39,22 +39,19 @@ Le schéma vit dans des **migrations SQL versionnées** (`supabase/migrations/`,
  
 ## Déploiement
  
-Cloudflare Pages, connecté au dépôt GitHub (Workers & Pages › Create › Pages › Connect to Git) :
+Cloudflare Workers (projet `kdo`), connecté au dépôt GitHub (Workers & Pages › Create › Import a repository) :
 
 | Réglage | Valeur |
 |---|---|
 | Branche de production | `main` |
-| Framework preset | Vite (ou React (Vite)) |
 | Build command | `npm run build` |
-| Build output directory | `dist` |
-| Variables d'environnement | `VITE_SUPABASE_URL`, `VITE_SUPABASE_ANON_KEY` (injectées au build par Vite) |
+| Deploy command | `npx wrangler deploy` |
+| Variables **de build** | `VITE_SUPABASE_URL`, `VITE_SUPABASE_ANON_KEY` (injectées au build par Vite ; Settings › Build) |
 
-- Chaque push sur `main` → mise en production ; chaque autre branche → URL de preview `*.pages.dev`.
+- Chaque push sur `main` → mise en production ; preview builds activés pour les autres branches.
 - `dist/` n'est **jamais commité** (dans `.gitignore`) : Cloudflare build lui-même.
-- Routing SPA : Cloudflare Pages renvoie `index.html` pour les routes inconnues tant qu'il n'y a pas de `404.html` à la racine de `dist/`. Pas de `.htaccess`.
-- **Domaine (à décider)** :
-  - sous-domaine (ex. `kdo.delamare.eu`) : simple CNAME à ajouter dans la zone DNS OVH ;
-  - `delamare.eu` lui-même : il faut confier les serveurs DNS du domaine à Cloudflare et y recopier tous les enregistrements existants, **dont les MX des e-mails OVH** (utilisés pour le SMTP).
+- Routing SPA : la config Wrangler doit avoir `assets.directory = "./dist"` et `assets.not_found_handling = "single-page-application"` (sinon un rechargement sur une route profonde renvoie 404). Pas de `.htaccess`.
+- **Domaine `kdo.delamare.eu`** : un Worker ne peut utiliser un domaine perso que si la zone DNS est sur Cloudflare. Les serveurs DNS de `delamare.eu` sont donc confiés à Cloudflare (le domaine reste enregistré chez OVH), avec **tous les enregistrements existants recopiés, dont les MX/SPF/DKIM des e-mails OVH** (utilisés pour le SMTP). Puis Worker › Settings › Domains & Routes › Custom domain `kdo.delamare.eu`.
  
 ## Exploitation
  
@@ -69,7 +66,7 @@ Cloudflare Pages, connecté au dépôt GitHub (Workers & Pages › Create › Pa
 4. [ ] Tester les policies avec 2 comptes (le propriétaire ne doit pas voir les réservations)
 5. [x] Scaffolder le front : `npm create vite@latest -- --template react-ts`, client Supabase, routing, garde d'auth
 6. [x] Écrans : connexion, ma liste, listes des autres + réservation (MVP)
-7. [ ] Pousser le dépôt sur GitHub, connecter Cloudflare Pages, choisir le domaine, premier déploiement
+7. [ ] Pousser le dépôt sur GitHub, connecter Cloudflare Workers, brancher `kdo.delamare.eu`, premier déploiement
 8. [ ] Sauvegarde et anti-pause
  
 ## Développement local

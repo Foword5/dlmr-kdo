@@ -1,0 +1,11 @@
+{
+  // Cloudflare Workers : sert uniquement les fichiers statiques de dist/ (pas de code serveur)
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "kdo",
+  "compatibility_date": "2026-12-01",
+  "assets": {
+    "directory": "./dist",
+    // SPA : toute route inconnue renvoie index.html (rechargement sur /famille/... sans 404)
+    "not_found_handling": "single-page-application"
+  }
+}
