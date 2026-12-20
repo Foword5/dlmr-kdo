@@ -1,25 +1,22 @@
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { Badge, Button, Card, Drawer, Group, Stack, Text, TextInput, Title, UnstyledButton } from '@mantine/core';
-import { notifications } from '@mantine/notifications';
+import { Badge, Button, Card, Group, Stack, Text, Title, UnstyledButton } from '@mantine/core';
 import { IconChevronRight, IconUserPlus } from '@tabler/icons-react';
 import { useMe, useSession } from '../auth/SessionProvider';
 import { supabase } from '../lib/supabase';
-import { errorMessage, reservationAlert } from '../lib/gift';
+import { reservationAlert } from '../lib/gift';
 import { useMyReservations } from '../components/Layout';
 import PersonAvatar from '../components/PersonAvatar';
+import PersonDrawer from '../components/PersonDrawer';
 import WarnAlert from '../components/WarnAlert';
 import { colors } from '../theme';
 
-export default function FamilyPage() {
+export default function OthersPage() {
   const me = useMe();
-  const { people, peopleById, refreshPeople } = useSession();
+  const { people, peopleById } = useSession();
   const { myReservations } = useMyReservations();
   const [counts, setCounts] = useState<Map<string, number>>(new Map());
   const [adding, setAdding] = useState(false);
-  const [newName, setNewName] = useState('');
-  const [nameError, setNameError] = useState<string | null>(null);
-  const [busy, setBusy] = useState(false);
 
   useEffect(() => {
     supabase.from('item').select('person_id').eq('status', 'active').then(({ data }) => {
@@ -37,22 +34,10 @@ export default function FamilyPage() {
 
   const others = people.filter((p) => p.id !== me.id);
 
-  async function addPerson() {
-    if (!newName.trim()) return setNameError('Saisis un prénom.');
-    setBusy(true);
-    const { error } = await supabase.from('person').insert({ display_name: newName.trim() });
-    setBusy(false);
-    if (error) return setNameError(errorMessage(error));
-    notifications.show({ message: `${newName.trim()} a été ajouté(e) à la famille.` });
-    setAdding(false);
-    setNewName('');
-    await refreshPeople();
-  }
-
   return (
     <Stack gap="md">
       <Stack gap={4}>
-        <Title order={1}>La famille</Title>
+        <Title order={1}>Les autres</Title>
         <Text c="dimmed" size="sm">
           Réserve un cadeau ou propose une idée : la personne concernée n'en saura rien.
         </Text>
@@ -78,7 +63,7 @@ export default function FamilyPage() {
         const n = counts.get(p.id) ?? 0;
         const a = alertsByPerson.get(p.id) ?? 0;
         return (
-          <UnstyledButton key={p.id} component={Link} to={`/famille/${p.id}`}>
+          <UnstyledButton key={p.id} component={Link} to={`/listes/${p.id}`}>
             <Card style={{ minHeight: 72 }}>
               <Group wrap="nowrap">
                 <PersonAvatar person={p} size={48} />
@@ -86,7 +71,6 @@ export default function FamilyPage() {
                   <Text fw={700} size="lg">{p.display_name}</Text>
                   <Text c="dimmed" size="sm">
                     {n === 0 ? 'Aucun cadeau' : n === 1 ? '1 cadeau' : `${n} cadeaux`}
-                    {!p.user_id && ' · sans compte'}
                   </Text>
                 </Stack>
                 {a > 0 && <Badge color={colors.badge} radius="xl">{a}</Badge>}
@@ -98,32 +82,10 @@ export default function FamilyPage() {
       })}
 
       <Button variant="light" leftSection={<IconUserPlus size={20} />} h={48} onClick={() => setAdding(true)}>
-        Ajouter quelqu'un sans compte
+        Ajouter quelqu'un
       </Button>
 
-      <Drawer
-        opened={adding}
-        onClose={() => setAdding(false)}
-        position="bottom"
-        size="auto"
-        title={<Text fw={700} size="lg">Ajouter quelqu'un sans compte</Text>}
-        closeButtonProps={{ 'aria-label': 'Fermer', size: 'lg' }}
-        styles={{ content: { borderTopLeftRadius: 10, borderTopRightRadius: 10 } }}
-      >
-        <Stack gap="md" maw={480} mx="auto" pb="md">
-          <Text c="dimmed" size="sm">
-            Pour un enfant ou un grand-parent qui ne se connecte pas : toute la famille pourra lui proposer des idées.
-          </Text>
-          <TextInput
-            label="Prénom"
-            placeholder="Ex. : Mamie"
-            value={newName}
-            error={nameError}
-            onChange={(e) => { setNewName(e.currentTarget.value); setNameError(null); }}
-          />
-          <Button h={52} fullWidth loading={busy} onClick={addPerson}>Ajouter</Button>
-        </Stack>
-      </Drawer>
+      <PersonDrawer opened={adding} onClose={() => setAdding(false)} />
     </Stack>
   );
 }

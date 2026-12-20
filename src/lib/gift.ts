@@ -1,11 +1,13 @@
 import type { Item, Priority, Reservation } from './types';
-import { colors } from '../theme';
 
-export const PRIORITIES: Record<Priority, { label: string; color: string }> = {
-  1: { label: "J'en rêve", color: colors.badge },
-  2: { label: "J'aimerais bien", color: colors.primary },
-  3: { label: "Si vous êtes à court d'idées", color: colors.muted },
+// Niveau d'envie, affiché en cœurs (3 = « J'en rêve »). En base : priority 1..3.
+export const PRIORITIES: Record<Priority, { label: string; hearts: 1 | 2 | 3 }> = {
+  1: { label: "J'en rêve", hearts: 3 },
+  2: { label: "J'aimerais bien", hearts: 2 },
+  3: { label: "Si vous êtes à court d'idées", hearts: 1 },
 };
+
+export const heartsToPriority = (hearts: number): Priority => (4 - hearts) as Priority;
 
 export type ReservationAlert = 'modified' | 'unwanted' | null;
 
@@ -64,9 +66,31 @@ export function groupByCategory<T extends Item>(items: T[]): [string | null, T[]
   );
 }
 
+/** Regroupe par niveau d'envie (3 cœurs d'abord), envie non précisée en dernier ; catégorie puis date dans chaque groupe. */
+export function groupByPriority<T extends Item>(items: T[]): [Priority | null, T[]][] {
+  const sorted = [...items].sort(
+    (a, b) =>
+      (a.category ?? '\uffff').localeCompare(b.category ?? '\uffff', 'fr') || a.created_at.localeCompare(b.created_at),
+  );
+  const groups = new Map<Priority | null, T[]>();
+  for (const it of sorted) groups.set(it.priority, [...(groups.get(it.priority) ?? []), it]);
+  return [...groups.entries()].sort(([a], [b]) => (a ?? 9) - (b ?? 9));
+}
+
+// Erreurs Supabase Auth (codes stables) traduites pour l'interface.
+const AUTH_ERRORS: Record<string, string> = {
+  invalid_credentials: 'E-mail ou mot de passe incorrect.',
+  same_password: "C'est déjà ton mot de passe actuel : choisis-en un autre.",
+  weak_password: 'Mot de passe trop simple : choisis-en un plus long ou plus varié.',
+  over_request_rate_limit: 'Trop de tentatives. Réessaie dans quelques minutes.',
+  over_email_send_rate_limit: "Trop d'e-mails envoyés. Réessaie dans quelques minutes.",
+};
+
 export function errorMessage(e: unknown): string {
   if (e && typeof e === 'object' && 'message' in e && typeof e.message === 'string') {
-    if (e.message === 'Invalid login credentials') return 'E-mail ou mot de passe incorrect.';
+    const code = 'code' in e && typeof e.code === 'string' ? e.code : '';
+    if (AUTH_ERRORS[code]) return AUTH_ERRORS[code];
+    if (e.message === 'Invalid login credentials') return AUTH_ERRORS.invalid_credentials;
     if (e.message.includes('Failed to fetch')) return 'Pas de connexion. Vérifie ton accès à Internet.';
     return e.message;
   }

@@ -55,7 +55,7 @@ Une fois rattachée, la personne ne voit plus que ce qu'elle a ajouté elle-mêm
 | Catégorie | non | Texte libre. Suggestions = catégories **visibles** déjà utilisées sur cette liste. |
 | Description | non | |
 | Lien | non | URL |
-| Priorité | non | 1 = « J'en rêve », 2 = « J'aimerais bien », 3 = « Si vous êtes à court d'idées » |
+| Priorité (« envie », saisie en 1 à 3 cœurs ; **souhaits seulement**, jamais sur une idée) | non | 1 = « J'en rêve » (3 cœurs), 2 = « J'aimerais bien » (2), 3 = « Si vous êtes à court d'idées » (1) |
 
 - Un cadeau n'est modifiable que par **celui qui l'a créé**.
 - Une catégorie n'est pas une entité séparée : elle vit sur le cadeau, donc **elle hérite de sa visibilité**. Une catégorie inventée par Marie sur une idée pour Paul n'apparaît jamais chez Paul.
@@ -248,7 +248,7 @@ Notation : `me = my_person_id()`, `owner = item.person_id`.
 
 | Table | SELECT | INSERT | UPDATE | DELETE |
 |---|---|---|---|---|
-| `person` | tout authentifié | tout authentifié, avec `user_id` NULL (personne sans compte) | `display_name` seulement, si `user_id = auth.uid()` ou `user_id IS NULL` | si `user_id IS NULL` et aucun cadeau |
+| `person` | tout authentifié | tout authentifié, avec `user_id` NULL (personne sans compte) | `display_name` et `avatar`, si `user_id = auth.uid()` ou `user_id IS NULL` | si `user_id IS NULL` et aucun cadeau |
 | `item` | voir ci-dessous | `created_by = me` | `created_by = me`, cadeau `active` (statut via `remove_item()`) | — (retrait via `remove_item()`) |
 | `reservation` | `owner ≠ me` | `reserved_by = me`, `owner ≠ me`, cadeau `active` | `reserved_by = me` (champ `acknowledged_at`) | `reserved_by = me` |
 | `comment` | `owner ≠ me` | `author_id = me`, `owner ≠ me` | — | `author_id = me` |

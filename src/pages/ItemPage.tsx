@@ -61,7 +61,7 @@ export default function ItemPage() {
   if (item === null) {
     return (
       <Stack>
-        <BackLink to="/famille" label="La famille" />
+        <BackLink to="/listes" label="Les autres" />
         <Card><Text ta="center" c="dimmed">Ce cadeau n'existe plus.</Text></Card>
       </Stack>
     );
@@ -106,7 +106,7 @@ export default function ItemPage() {
   return (
     <Stack gap="md">
       <div>
-        <BackLink to={isMine ? '/' : `/famille/${item.person_id}`} label={isMine ? 'Ma liste' : ownerName} />
+        <BackLink to={isMine ? '/' : `/listes/${item.person_id}`} label={isMine ? 'Ma liste' : ownerName} />
         <Stack gap={6}>
           {item.category && <Text c="dimmed" size="sm" fw={600} tt="uppercase">{item.category}</Text>}
           <Title order={1} style={{ overflowWrap: 'anywhere' }}>{item.title}</Title>

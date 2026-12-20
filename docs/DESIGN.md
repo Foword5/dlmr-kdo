@@ -38,7 +38,7 @@ On garde les styles dans le thème Mantine (`createTheme`) plutôt qu'en CSS ép
 | `warnBg` / `warnText` / `warnBorder` | `#FDF0DC` / `#7A4208` / `#EBC386` | Alertes « modifié depuis ta réservation », « Paul n'en veut plus » |
 | `overlay` | `rgba(35,27,42,.5)` | Voile derrière les panneaux du bas |
 
-Pastilles de priorité : 1 « J'en rêve » = `badge`, 2 « J'aimerais bien » = `primary`, 3 « Si vous êtes à court d'idées » = `muted`.
+Niveau d'envie en **cœurs** (`heart` `#D6336C`, vides `heartEmpty` `#D9CFE0`) suivis du libellé : ♥♥♥ « J'en rêve », ♥♥♡ « J'aimerais bien », ♥♡♡ « Si vous êtes à court d'idées ».
 
 Tous les couples texte/fond visent un contraste ≥ 4,5:1 (WCAG AA).
 
@@ -81,8 +81,8 @@ export const theme = createTheme({
 ## 5. Structure
 
 - **Mobile first**, largeur de référence 390 px. Sur grand écran, contenu centré (max ~480 px).
-- **Barre du bas, 2 onglets** : « Ma liste » / « La famille ». Icône 22 px + libellé. Onglet actif : couleur `primary`, gras et trait de 3 px en haut. Pas de fond coloré. Pastille d'alerte agrégée sur « La famille ».
-- **Écrans** : Ma liste · La famille · Liste d'une personne · Fiche cadeau (détail + réservation + commentaires). Le retour se fait par un lien « ‹ La famille » en haut.
+- **Barre du bas, 3 onglets** (hauteur 60 px) : « Ma liste » / « Les autres » / « Paramètres ». Icône discrète 18 px (trait fin) + libellé. Onglet actif : couleur `primary`, libellé en gras, pastille `soft` arrondie derrière l'icône. Pastille d'alerte agrégée sur « Les autres ».
+- **Écrans** : Ma liste · Les autres · Liste d'une personne (tri « Par catégorie » / « Par envie » en `SegmentedControl`, mémorisé sur l'appareil ; par envie, la carte montre la catégorie à la place des cœurs ; les cadeaux **déjà réservés** (par n'importe qui) sont regroupés en bas et masqués derrière un bouton « Voir les N cadeaux déjà réservés », avec pastille si l'un d'eux a une alerte) · Fiche cadeau (détail + réservation + commentaires) · Paramètres (nom et image, mot de passe, déconnexion). Nom et image (soi-même ou une personne sans compte) se modifient dans un panneau du bas avec une grille d'images ; une personne sans compte et sans cadeau peut y être retirée. Le retour se fait par un lien « ‹ Les autres » en haut.
 - **Ajouter / retirer** dans un panneau qui monte du bas (Mantine `Drawer position="bottom"`).
 - À dessiner : connexion, mot de passe, « Qui êtes-vous ? ».
 
@@ -93,7 +93,7 @@ export const theme = createTheme({
 | Barre du bas | `AppShell.Footer` + `UnstyledButton` |
 | Ajout / retrait d'un cadeau | `Drawer` (bas) + `@mantine/form` |
 | Catégorie avec suggestions | `Autocomplete` (ou `TextInput` + puces cliquables comme la maquette) |
-| Priorité | 3 gros `Button` empilés (plus lisibles qu'un `SegmentedControl` à 3 libellés longs) |
+| Priorité | Notation à 3 cœurs (`HeartRating`, zones de 48 px), libellé affiché dessous ; retoucher le cœur choisi efface |
 | Pastilles | `Badge` / `Indicator` |
 | Alertes de réservation | `Alert` couleur orange personnalisée |
 | Confirmation d'action | `notifications.show()` |
