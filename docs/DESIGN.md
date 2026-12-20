@@ -81,7 +81,7 @@ export const theme = createTheme({
 ## 5. Structure
 
 - **Mobile first**, largeur de référence 390 px. Sur grand écran, contenu centré (max ~480 px).
-- **Barre du bas, 3 onglets** : « Ma liste » / « La famille » / « Paramètres ». Icône 22 px + libellé. Onglet actif : couleur `primary`, gras et trait de 3 px en haut. Pas de fond coloré. Pastille d'alerte agrégée sur « La famille ».
+- **Barre du bas, 3 onglets** (hauteur 60 px) : « Ma liste » / « La famille » / « Paramètres ». Icône discrète 18 px (trait fin) + libellé. Onglet actif : couleur `primary`, libellé en gras, pastille `soft` arrondie derrière l'icône. Pastille d'alerte agrégée sur « La famille ».
 - **Écrans** : Ma liste · La famille · Liste d'une personne · Fiche cadeau (détail + réservation + commentaires) · Paramètres (nom et image, mot de passe, déconnexion). Nom et image (soi-même ou une personne sans compte) se modifient dans un panneau du bas avec une grille d'images ; une personne sans compte et sans cadeau peut y être retirée. Le retour se fait par un lien « ‹ La famille » en haut.
 - **Ajouter / retirer** dans un panneau qui monte du bas (Mantine `Drawer position="bottom"`).
 - À dessiner : connexion, mot de passe, « Qui êtes-vous ? ».
