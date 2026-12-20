@@ -248,7 +248,7 @@ Notation : `me = my_person_id()`, `owner = item.person_id`.
 
 | Table | SELECT | INSERT | UPDATE | DELETE |
 |---|---|---|---|---|
-| `person` | tout authentifié | tout authentifié, avec `user_id` NULL (personne sans compte) | `display_name` seulement, si `user_id = auth.uid()` ou `user_id IS NULL` | si `user_id IS NULL` et aucun cadeau |
+| `person` | tout authentifié | tout authentifié, avec `user_id` NULL (personne sans compte) | `display_name` et `avatar`, si `user_id = auth.uid()` ou `user_id IS NULL` | si `user_id IS NULL` et aucun cadeau |
 | `item` | voir ci-dessous | `created_by = me` | `created_by = me`, cadeau `active` (statut via `remove_item()`) | — (retrait via `remove_item()`) |
 | `reservation` | `owner ≠ me` | `reserved_by = me`, `owner ≠ me`, cadeau `active` | `reserved_by = me` (champ `acknowledged_at`) | `reserved_by = me` |
 | `comment` | `owner ≠ me` | `author_id = me`, `owner ≠ me` | — | `author_id = me` |

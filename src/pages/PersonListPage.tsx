@@ -1,7 +1,7 @@
 import { useState } from 'react';
-import { Link, Navigate, useParams } from 'react-router-dom';
+import { Link, Navigate, useNavigate, useParams } from 'react-router-dom';
 import { Alert, Badge, Button, Card, Center, Group, Loader, Stack, Text, Title, UnstyledButton } from '@mantine/core';
-import { IconBulb, IconChevronRight, IconMessage } from '@tabler/icons-react';
+import { IconBulb, IconChevronRight, IconMessage, IconPencil } from '@tabler/icons-react';
 import { useMe, useSession } from '../auth/SessionProvider';
 import { groupByCategory, reservationAlert } from '../lib/gift';
 import { useList, type ListItem } from '../lib/useList';
@@ -9,6 +9,7 @@ import BackLink from '../components/BackLink';
 import ItemDrawer from '../components/ItemDrawer';
 import ItemSummary from '../components/ItemSummary';
 import PersonAvatar from '../components/PersonAvatar';
+import PersonDrawer from '../components/PersonDrawer';
 import { colors } from '../theme';
 
 function ReservationLine({ item, meId }: { item: ListItem; meId: string }) {
@@ -36,6 +37,8 @@ export default function PersonListPage() {
   const person = personId ? peopleById.get(personId) : undefined;
   const { items, loading, error, refresh, categories } = useList(person?.id);
   const [adding, setAdding] = useState(false);
+  const [editing, setEditing] = useState(false);
+  const navigate = useNavigate();
 
   if (personId === me.id) return <Navigate to="/" replace />;
   if (!person) return <Navigate to="/famille" replace />;
@@ -46,13 +49,18 @@ export default function PersonListPage() {
     <Stack gap="md">
       <div>
         <BackLink to="/famille" label="La famille" />
-        <Group>
+        <Group wrap="nowrap">
           <PersonAvatar person={person} size={56} />
-          <Stack gap={0}>
+          <Stack gap={0} style={{ flex: 1 }}>
             <Title order={1}>{person.display_name}</Title>
             {!person.user_id && <Text c="dimmed" size="sm">Sans compte : la famille remplit sa liste.</Text>}
           </Stack>
         </Group>
+        {!person.user_id && (
+          <Button variant="light" h={44} mt="sm" fullWidth leftSection={<IconPencil size={18} />} onClick={() => setEditing(true)}>
+            Modifier le nom ou l'image
+          </Button>
+        )}
       </div>
 
       <Text size="sm" px={12} py={10} style={{ background: colors.soft, color: colors.softText, borderRadius: 6 }}>
@@ -113,6 +121,12 @@ export default function PersonListPage() {
         personId={person.id}
         categories={categories}
         heading={`Une idée pour ${person.display_name}`}
+      />
+      <PersonDrawer
+        opened={editing}
+        onClose={() => setEditing(false)}
+        person={person}
+        onDeleted={() => navigate('/famille', { replace: true })}
       />
     </Stack>
   );

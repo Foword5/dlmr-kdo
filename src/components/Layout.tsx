@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useState } from 'react';
 import { Link, Outlet, useLocation, useOutletContext } from 'react-router-dom';
 import { AppShell, Box, Group, Indicator, Text, UnstyledButton } from '@mantine/core';
-import { IconGift, IconUsers } from '@tabler/icons-react';
+import { IconGift, IconSettings, IconUsers } from '@tabler/icons-react';
 import { useMe } from '../auth/SessionProvider';
 import { supabase } from '../lib/supabase';
 import { reservationAlert } from '../lib/gift';
@@ -92,6 +92,12 @@ export default function Layout() {
             icon={<IconUsers size={22} />}
             active={onFamily}
             alert={alertCount}
+          />
+          <Tab
+            to="/parametres"
+            label="Paramètres"
+            icon={<IconSettings size={22} />}
+            active={pathname === '/parametres'}
           />
         </Group>
       </AppShell.Footer>

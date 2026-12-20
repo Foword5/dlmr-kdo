@@ -64,9 +64,20 @@ export function groupByCategory<T extends Item>(items: T[]): [string | null, T[]
   );
 }
 
+// Erreurs Supabase Auth (codes stables) traduites pour l'interface.
+const AUTH_ERRORS: Record<string, string> = {
+  invalid_credentials: 'E-mail ou mot de passe incorrect.',
+  same_password: "C'est déjà ton mot de passe actuel : choisis-en un autre.",
+  weak_password: 'Mot de passe trop simple : choisis-en un plus long ou plus varié.',
+  over_request_rate_limit: 'Trop de tentatives. Réessaie dans quelques minutes.',
+  over_email_send_rate_limit: "Trop d'e-mails envoyés. Réessaie dans quelques minutes.",
+};
+
 export function errorMessage(e: unknown): string {
   if (e && typeof e === 'object' && 'message' in e && typeof e.message === 'string') {
-    if (e.message === 'Invalid login credentials') return 'E-mail ou mot de passe incorrect.';
+    const code = 'code' in e && typeof e.code === 'string' ? e.code : '';
+    if (AUTH_ERRORS[code]) return AUTH_ERRORS[code];
+    if (e.message === 'Invalid login credentials') return AUTH_ERRORS.invalid_credentials;
     if (e.message.includes('Failed to fetch')) return 'Pas de connexion. Vérifie ton accès à Internet.';
     return e.message;
   }

@@ -1,9 +1,7 @@
 import { useState } from 'react';
-import { Link } from 'react-router-dom';
 import { Alert, Anchor, Button, Card, Center, Group, Loader, Stack, Text, Title } from '@mantine/core';
 import { IconPlus } from '@tabler/icons-react';
 import { useMe } from '../auth/SessionProvider';
-import { supabase } from '../lib/supabase';
 import { groupByCategory } from '../lib/gift';
 import { useList, type ListItem } from '../lib/useList';
 import ItemDrawer from '../components/ItemDrawer';
@@ -62,12 +60,6 @@ export default function MyListPage() {
         ))
       )}
 
-      <Group justify="center" gap="lg" mt="lg">
-        <Anchor component={Link} to="/mot-de-passe" size="sm" c="dimmed">Changer mon mot de passe</Anchor>
-        <Anchor component="button" type="button" size="sm" c="dimmed" onClick={() => supabase.auth.signOut()}>
-          Se déconnecter
-        </Anchor>
-      </Group>
 
       <ItemDrawer
         opened={drawerOpen}
