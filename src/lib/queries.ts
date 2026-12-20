@@ -20,6 +20,6 @@ export const commentsQuery = (itemId: string) =>
 export const myReservationsQuery = (meId: string) =>
   supabase.from('reservation').select('*, item(*)').eq('reserved_by', meId);
 
-/** Nombre de cadeaux par personne (page « Les autres »). */
+/** Cadeaux restants / totaux par personne (page « Les autres »). */
 export const activeItemsQuery = () =>
-  supabase.from('item').select('person_id').eq('status', 'active');
+  supabase.from('item').select('person_id, reservation(item_id)').eq('status', 'active');

@@ -17,13 +17,18 @@ export default function OthersPage() {
   const online = useOnline();
   const { people, peopleById } = useSession();
   const { myReservations } = useMyReservations();
-  const [counts, setCounts] = useState<Map<string, number>>(new Map());
+  const [counts, setCounts] = useState<Map<string, { total: number; free: number }>>(new Map());
   const [adding, setAdding] = useState(false);
 
   useEffect(() => {
     activeItemsQuery().then(({ data }) => {
-      const m = new Map<string, number>();
-      for (const { person_id } of (data ?? []) as { person_id: string }[]) m.set(person_id, (m.get(person_id) ?? 0) + 1);
+      const m = new Map<string, { total: number; free: number }>();
+      for (const { person_id, reservation } of (data ?? []) as { person_id: string; reservation: unknown }[]) {
+        const c = m.get(person_id) ?? { total: 0, free: 0 };
+        c.total += 1;
+        if (!reservation) c.free += 1;
+        m.set(person_id, c);
+      }
       setCounts(m);
     });
   }, [people]);
@@ -62,7 +67,7 @@ export default function OthersPage() {
       })}
 
       {others.map((p) => {
-        const n = counts.get(p.id) ?? 0;
+        const { total, free } = counts.get(p.id) ?? { total: 0, free: 0 };
         const a = alertsByPerson.get(p.id) ?? 0;
         return (
           <UnstyledButton key={p.id} component={Link} to={`/listes/${p.id}`}>
@@ -72,7 +77,9 @@ export default function OthersPage() {
                 <Stack gap={0} style={{ flex: 1 }}>
                   <Text fw={700} size="lg">{p.display_name}</Text>
                   <Text c="dimmed" size="sm">
-                    {n === 0 ? 'Aucun cadeau' : n === 1 ? '1 cadeau' : `${n} cadeaux`}
+                    {total === 0 ? 'Aucun cadeau'
+                      : free === 0 ? (total === 1 ? 'Son cadeau est réservé' : `Les ${total} cadeaux sont réservés`)
+                      : <><Text span fw={700} c={colors.primary}>{free} {free === 1 ? 'restant' : 'restants'}</Text> sur {total} {total === 1 ? 'cadeau' : 'cadeaux'}</>}
                   </Text>
                 </Stack>
                 {a > 0 && <Badge color={colors.badge} radius="xl">{a}</Badge>}
