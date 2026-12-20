@@ -1,0 +1,17 @@
+{
+  "name": "Liste de cadeaux",
+  "short_name": "Cadeaux",
+  "description": "Les listes de cadeaux : réserver, proposer des idées, sans que la personne le sache.",
+  "lang": "fr",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#F7F5F9",
+  "theme_color": "#6A3F86",
+  "icons": [
+    { "src": "/icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "/icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "/icons/icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}

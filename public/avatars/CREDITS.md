@@ -10,3 +10,5 @@ Images générées avec [DiceBear](https://www.dicebear.com) ou tirées de [Flue
 | `robot-*.svg` | Bottts | Pablo Stanley | [Libre d'usage personnel et commercial](https://bottts.com/) |
 
 Couleurs de fond modifiées. Pour en ajouter : déposer le fichier ici (nom en `a-z0-9_-`, extension png/jpg/webp/svg) et l'ajouter à `src/lib/avatars.ts`.
+
+L'icône de l'appli (`public/icons/`, `public/favicon.svg`) est le cadeau de Fluent Emoji Flat (Microsoft, MIT) sur fond prune.
