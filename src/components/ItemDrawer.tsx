@@ -5,6 +5,7 @@ import { notifications } from '@mantine/notifications';
 import { supabase } from '../lib/supabase';
 import { errorMessage, isValidUrl, normalizeUrl } from '../lib/gift';
 import HeartRating from './HeartRating';
+import { useMe } from '../auth/SessionProvider';
 import type { Item, Priority } from '../lib/types';
 
 interface Props {
@@ -30,6 +31,9 @@ interface FormValues {
 }
 
 export default function ItemDrawer({ opened, onClose, onSaved, personId, item, categories, heading }: Props) {
+  const me = useMe();
+  // Le niveau d'envie n'a de sens que sur sa propre liste : pas pour une idée proposée.
+  const isOwnWish = personId === me.id;
   const [saving, setSaving] = useState(false);
   const form = useForm<FormValues>({
     initialValues: { title: '', category: '', description: '', url: '', priority: null },
@@ -62,7 +66,7 @@ export default function ItemDrawer({ opened, onClose, onSaved, personId, item, c
       category: values.category.trim() || null,
       description: values.description.trim() || null,
       url: normalizeUrl(values.url),
-      priority: values.priority,
+      priority: isOwnWish ? values.priority : null,
     };
     const { error } = item
       ? await supabase.from('item').update(fields).eq('id', item.id)
@@ -98,10 +102,12 @@ export default function ItemDrawer({ opened, onClose, onSaved, personId, item, c
           />
           <Textarea label="Description" placeholder="Taille, couleur, modèle…" autosize minRows={2} {...form.getInputProps('description')} />
           <TextInput label="Lien" placeholder="https://…" inputMode="url" {...form.getInputProps('url')} />
-          <Stack gap={4}>
-            <Text fw={500} size="md">Envie</Text>
-            <HeartRating value={form.values.priority} onChange={(p) => form.setFieldValue('priority', p)} />
-          </Stack>
+          {isOwnWish && (
+            <Stack gap={4}>
+              <Text fw={500} size="md">Envie</Text>
+              <HeartRating value={form.values.priority} onChange={(p) => form.setFieldValue('priority', p)} />
+            </Stack>
+          )}
           <Button type="submit" fullWidth h={52} loading={saving}>
             {item ? 'Enregistrer' : 'Ajouter'}
           </Button>
