@@ -23,7 +23,10 @@ Petite app web familiale pour gérer des listes de cadeaux. Usage privé : quelq
  
 ## Authentification
  
-- Inscriptions publiques **désactivées** dans Supabase ; les comptes sont créés/invités depuis le dashboard.
+- Inscriptions publiques **désactivées** dans Supabase. Les comptes sont créés par **invitation** : depuis l'appli (« Ajouter quelqu'un › Inviter par e-mail », ou « Inviter X par e-mail » sur une fiche sans compte) ou depuis le dashboard.
+- Invitation depuis l'appli = **Edge Function `supabase/functions/invite`** : vérifie que l'appelant est connecté et rattaché à une fiche, crée (ou reprend) la fiche `person`, appelle `auth.admin.inviteUserByEmail` puis rattache le compte à la fiche. La clé admin est fournie à la fonction par Supabase (jamais dans le front ni le dépôt). `verify_jwt = false` (le jeton est vérifié dans la fonction).
+  - Déploiement (une fois, puis à chaque modification de la fonction) : `npx supabase login`, `npx supabase link --project-ref <ref>`, `npx supabase functions deploy invite --no-verify-jwt`.
+  - E-mail d'invitation en français : `supabase/templates/invite.html` (sujet « Ta liste de cadeaux t'attend 🎁 »), appliqué en local par `config.jsonc` ; à recopier dans le dashboard Cloud (Authentication › Emails › Invite user).
 - Email + mot de passe (magic link possible).
 - SMTP perso à configurer (adresse e-mail OVH incluse, `ssl0.ovh.net:465`) — le SMTP par défaut de Supabase est réservé aux tests.
 - Supabase › Authentication › URL Configuration : Site URL `https://kdo.delamare.eu`, Redirect URLs incluant `http://localhost:5173` et les URLs de preview Cloudflare (`https://*-kdo.<compte>.workers.dev`).

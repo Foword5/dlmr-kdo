@@ -282,13 +282,14 @@
       //   "sender_name": "Admin"
       // },
 
-      // Uncomment to customize email template
-      // "template": {
-      //   "invite": {
-      //     "subject": "You have been invited",
-      //     "content_path": "./supabase/templates/invite.html"
-      //   }
-      // },
+      // E-mail d'invitation en français (à recopier dans le dashboard pour le Cloud :
+      // Authentication › Emails › Invite user).
+      "template": {
+        "invite": {
+          "subject": "Ta liste de cadeaux t'attend 🎁",
+          "content_path": "./supabase/templates/invite.html"
+        }
+      },
 
       // Uncomment to customize notification email template
       // "notification": {
@@ -447,6 +448,12 @@
       // Allow dynamic client registration
       "allow_dynamic_registration": false
     }
+  },
+
+  // Fonction « inviter par e-mail » : le jeton est vérifié dans la fonction elle-même
+  // (compatible avec les nouvelles clés de signature JWT).
+  "functions": {
+    "invite": { "verify_jwt": false }
   },
 
   "edge_runtime": {

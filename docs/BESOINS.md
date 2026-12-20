@@ -25,7 +25,10 @@ Chaque membre de la famille a **une liste de Noël permanente** (pas de date de 
 
 - N'importe quel utilisateur peut **créer une personne sans compte** (juste un nom) et lui ajouter des idées.
 - Une personne sans compte a une liste alimentée uniquement par des idées ; tout le monde la voit en entier.
-- Les comptes sont toujours créés par invitation depuis le dashboard Supabase (pas d'inscription publique).
+- Les comptes sont toujours créés par **invitation** (pas d'inscription publique) :
+  - depuis l'appli, par n'importe quel membre : « Ajouter quelqu'un » › **Inviter par e-mail** (prénom, image, e-mail), ou **« Inviter X par e-mail »** sur une fiche sans compte (ex. Mamie : les idées déjà proposées lui restent cachées) ;
+  - l'invité reçoit un e-mail, choisit son mot de passe et arrive **directement sur sa liste**, déjà rattaché à sa fiche (pas d'étape « Qui êtes-vous ? ») ;
+  - ou depuis le dashboard Supabase (l'invité passe alors par « Qui êtes-vous ? »).
 
 ### Image de la personne
 
