@@ -1,0 +1,74 @@
+import type { Item, Priority, Reservation } from './types';
+import { colors } from '../theme';
+
+export const PRIORITIES: Record<Priority, { label: string; color: string }> = {
+  1: { label: "J'en rêve", color: colors.badge },
+  2: { label: "J'aimerais bien", color: colors.primary },
+  3: { label: "Si vous êtes à court d'idées", color: colors.muted },
+};
+
+export type ReservationAlert = 'modified' | 'unwanted' | null;
+
+/**
+ * Pastille pour celui qui a réservé :
+ * - « modifié » si le contenu a changé depuis la dernière validation ;
+ * - « n'en veut plus » si le cadeau a été retiré, tant qu'il n'a pas choisi
+ *   de garder sa réservation (« Je le garde » valide la réservation).
+ */
+export function reservationAlert(item: Item, r: Reservation): ReservationAlert {
+  const ack = Date.parse(r.acknowledged_at);
+  if (item.status === 'unwanted') {
+    return item.removed_at && Date.parse(item.removed_at) > ack ? 'unwanted' : null;
+  }
+  if (item.status === 'active' && Date.parse(item.content_updated_at) > ack) return 'modified';
+  return null;
+}
+
+export function initials(name: string): string {
+  return name
+    .split(/[\s-]+/)
+    .filter(Boolean)
+    .slice(0, 2)
+    .map((w) => w[0]!.toUpperCase())
+    .join('');
+}
+
+/** Ajoute https:// si l'utilisateur a oublié le protocole. */
+export function normalizeUrl(raw: string): string | null {
+  const v = raw.trim();
+  if (!v) return null;
+  return /^https?:\/\//i.test(v) ? v : `https://${v}`;
+}
+
+export function isValidUrl(v: string): boolean {
+  try {
+    const u = new URL(v);
+    return u.protocol === 'http:' || u.protocol === 'https:';
+  } catch {
+    return false;
+  }
+}
+
+/** Regroupe par catégorie, les cadeaux sans catégorie en dernier. */
+export function groupByCategory<T extends Item>(items: T[]): [string | null, T[]][] {
+  const sorted = [...items].sort(
+    (a, b) => (a.priority ?? 9) - (b.priority ?? 9) || a.created_at.localeCompare(b.created_at),
+  );
+  const groups = new Map<string | null, T[]>();
+  for (const it of sorted) {
+    const key = it.category?.trim() || null;
+    groups.set(key, [...(groups.get(key) ?? []), it]);
+  }
+  return [...groups.entries()].sort(([a], [b]) =>
+    a === null ? 1 : b === null ? -1 : a.localeCompare(b, 'fr'),
+  );
+}
+
+export function errorMessage(e: unknown): string {
+  if (e && typeof e === 'object' && 'message' in e && typeof e.message === 'string') {
+    if (e.message === 'Invalid login credentials') return 'E-mail ou mot de passe incorrect.';
+    if (e.message.includes('Failed to fetch')) return 'Pas de connexion. Vérifie ton accès à Internet.';
+    return e.message;
+  }
+  return 'Une erreur est survenue.';
+}
