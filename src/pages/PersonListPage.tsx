@@ -1,13 +1,15 @@
 import { useState } from 'react';
 import { Link, Navigate, useNavigate, useParams } from 'react-router-dom';
-import { Alert, Badge, Button, Card, Center, Group, Loader, Stack, Text, Title, UnstyledButton } from '@mantine/core';
+import { Alert, Badge, Button, Card, Center, Group, Loader, SegmentedControl, Stack, Text, Title, UnstyledButton } from '@mantine/core';
 import { IconBulb, IconChevronRight, IconMessage, IconPencil } from '@tabler/icons-react';
 import { useMe, useSession } from '../auth/SessionProvider';
-import { groupByCategory, reservationAlert } from '../lib/gift';
+import { groupByCategory, groupByPriority, reservationAlert } from '../lib/gift';
+import { useListSort, type ListSort } from '../lib/useListSort';
 import { useList, type ListItem } from '../lib/useList';
 import BackLink from '../components/BackLink';
 import ItemDrawer from '../components/ItemDrawer';
 import ItemSummary from '../components/ItemSummary';
+import PriorityBadge from '../components/PriorityBadge';
 import PersonAvatar from '../components/PersonAvatar';
 import PersonDrawer from '../components/PersonDrawer';
 import { colors } from '../theme';
@@ -38,12 +40,28 @@ export default function PersonListPage() {
   const { items, loading, error, refresh, categories } = useList(person?.id);
   const [adding, setAdding] = useState(false);
   const [editing, setEditing] = useState(false);
+  const [sort, setSort] = useListSort();
   const navigate = useNavigate();
 
   if (personId === me.id) return <Navigate to="/" replace />;
   if (!person) return <Navigate to="/famille" replace />;
 
-  const groups = groupByCategory(items);
+  const groups =
+    sort === 'envie'
+      ? groupByPriority(items).map(([priority, group]) => ({
+          key: String(priority),
+          header: priority ? (
+            <PriorityBadge priority={priority} />
+          ) : (
+            <Text fw={700} c="dimmed" size="sm">Envie non précisée</Text>
+          ),
+          items: group,
+        }))
+      : groupByCategory(items).map(([category, group]) => ({
+          key: category ?? '',
+          header: <Text fw={700} c="dimmed" size="sm" tt="uppercase">{category ?? 'Sans catégorie'}</Text>,
+          items: group,
+        }));
 
   return (
     <Stack gap="md">
@@ -71,15 +89,31 @@ export default function PersonListPage() {
         Proposer une idée
       </Button>
 
+      {items.length > 1 && (
+        <Group gap="sm" wrap="nowrap">
+          <Text size="sm" c="dimmed" style={{ flexShrink: 0 }}>Trier</Text>
+          <SegmentedControl
+            fullWidth
+            style={{ flex: 1 }}
+            value={sort}
+            onChange={(v) => setSort(v as ListSort)}
+            data={[
+              { value: 'categorie', label: 'Par catégorie' },
+              { value: 'envie', label: 'Par envie' },
+            ]}
+          />
+        </Group>
+      )}
+
       {error && <Alert color="red">{error}</Alert>}
       {loading ? (
         <Center py="xl"><Loader /></Center>
       ) : items.length === 0 ? (
         <Card><Text c="dimmed" ta="center">Rien sur cette liste pour l'instant.</Text></Card>
       ) : (
-        groups.map(([category, group]) => (
-          <Stack key={category ?? ''} gap="sm">
-            <Text fw={700} c="dimmed" size="sm" tt="uppercase">{category ?? 'Sans catégorie'}</Text>
+        groups.map(({ key, header, items: group }) => (
+          <Stack key={key} gap="sm">
+            {header}
             {group.map((item) => {
               const isIdea = item.created_by !== item.person_id;
               const nComments = item.comment[0]?.count ?? 0;
@@ -88,7 +122,7 @@ export default function PersonListPage() {
                   <Card style={item.reservation?.reserved_by === me.id ? { borderColor: colors.primary } : undefined}>
                     <Group wrap="nowrap" align="flex-start">
                       <Stack gap="xs" style={{ flex: 1, minWidth: 0 }}>
-                        <ItemSummary item={item} />
+                        <ItemSummary item={item} showCategory={sort === 'envie'} />
                         {isIdea && (
                           <Text size="sm" c="dimmed">
                             💡 Idée de {item.created_by === me.id ? 'toi' : peopleById.get(item.created_by)?.display_name ?? 'quelqu’un'}

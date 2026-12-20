@@ -66,6 +66,17 @@ export function groupByCategory<T extends Item>(items: T[]): [string | null, T[]
   );
 }
 
+/** Regroupe par niveau d'envie (3 cœurs d'abord), envie non précisée en dernier ; catégorie puis date dans chaque groupe. */
+export function groupByPriority<T extends Item>(items: T[]): [Priority | null, T[]][] {
+  const sorted = [...items].sort(
+    (a, b) =>
+      (a.category ?? '\uffff').localeCompare(b.category ?? '\uffff', 'fr') || a.created_at.localeCompare(b.created_at),
+  );
+  const groups = new Map<Priority | null, T[]>();
+  for (const it of sorted) groups.set(it.priority, [...(groups.get(it.priority) ?? []), it]);
+  return [...groups.entries()].sort(([a], [b]) => (a ?? 9) - (b ?? 9));
+}
+
 // Erreurs Supabase Auth (codes stables) traduites pour l'interface.
 const AUTH_ERRORS: Record<string, string> = {
   invalid_credentials: 'E-mail ou mot de passe incorrect.',
