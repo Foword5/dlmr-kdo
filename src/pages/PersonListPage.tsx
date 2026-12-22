@@ -12,6 +12,7 @@ import ItemSummary from '../components/ItemSummary';
 import PriorityBadge from '../components/PriorityBadge';
 import PersonAvatar from '../components/PersonAvatar';
 import PersonDrawer from '../components/PersonDrawer';
+import { useOnline } from '../lib/useOnline';
 import { colors } from '../theme';
 
 function ReservationLine({ item, meId }: { item: ListItem; meId: string }) {
@@ -34,6 +35,7 @@ function ReservationLine({ item, meId }: { item: ListItem; meId: string }) {
 
 export default function PersonListPage() {
   const me = useMe();
+  const online = useOnline();
   const { personId } = useParams();
   const { peopleById } = useSession();
   const person = personId ? peopleById.get(personId) : undefined;
@@ -120,7 +122,7 @@ export default function PersonListPage() {
         <Group wrap="nowrap">
           <PersonAvatar person={person} size={56} />
           <Title order={1} style={{ flex: 1, minWidth: 0, overflowWrap: 'anywhere' }}>{person.display_name}</Title>
-          {!person.user_id && (
+          {!person.user_id && online && (
             <ActionIcon
               variant="light"
               size={44}
@@ -138,9 +140,11 @@ export default function PersonListPage() {
         {person.display_name} ne voit ni les réservations, ni les idées des autres, ni les commentaires.
       </Text>
 
-      <Button leftSection={<IconBulb size={20} />} fullWidth h={52} onClick={() => setAdding(true)}>
-        Proposer une idée
-      </Button>
+      {online && (
+        <Button leftSection={<IconBulb size={20} />} fullWidth h={52} onClick={() => setAdding(true)}>
+          Proposer une idée
+        </Button>
+      )}
 
       {items.length > 1 && (
         <Group gap="sm" wrap="nowrap">

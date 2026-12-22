@@ -1,0 +1,18 @@
+<div style="font-family: Inter, Arial, sans-serif; max-width: 480px; margin: 0 auto; color: #2B2233;">
+  <h1 style="color: #6A3F86; font-size: 24px;">Bonjour {{ .Data.display_name }} 🎁</h1>
+  <p style="font-size: 16px; line-height: 1.5;">
+    Tu es invité(e) sur <strong>Liste de cadeaux</strong> : chacun y note les cadeaux qui lui feraient plaisir,
+    et les autres peuvent les réserver sans que tu le saches.
+  </p>
+  <p style="font-size: 16px; line-height: 1.5;">Clique sur le bouton pour choisir ton mot de passe :</p>
+  <p style="text-align: center; margin: 32px 0;">
+    <a href="{{ .ConfirmationURL }}"
+       style="background: #6A3F86; color: #ffffff; padding: 14px 28px; border-radius: 8px; text-decoration: none; font-size: 16px; font-weight: bold;">
+      Choisir mon mot de passe
+    </a>
+  </p>
+  <p style="font-size: 14px; color: #6B6275;">
+    Ensuite, connecte-toi avec ton adresse ({{ .Email }}) et ce mot de passe.
+    Si tu ne t'attendais pas à cet e-mail, tu peux l'ignorer.
+  </p>
+</div>

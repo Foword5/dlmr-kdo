@@ -2,6 +2,7 @@ import { Navigate, Route, Routes } from 'react-router-dom';
 import { Center, Loader } from '@mantine/core';
 import { useSession } from './auth/SessionProvider';
 import Layout from './components/Layout';
+import OfflineScreen from './components/OfflineScreen';
 import LoginPage from './pages/LoginPage';
 import SetPasswordPage from './pages/SetPasswordPage';
 import WhoAreYouPage from './pages/WhoAreYouPage';
@@ -21,9 +22,10 @@ export function FullPageLoader() {
 
 /** Garde de session : connexion, puis « Qui êtes-vous ? », puis l'appli. */
 function Protected() {
-  const { loading, session, me } = useSession();
+  const { loading, session, me, peopleError } = useSession();
   if (loading) return <FullPageLoader />;
   if (!session) return <Navigate to="/connexion" replace />;
+  if (!me && peopleError) return <OfflineScreen />;
   if (!me) return <WhoAreYouPage />;
   return <Layout />;
 }
