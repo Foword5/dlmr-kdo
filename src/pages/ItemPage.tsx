@@ -18,6 +18,7 @@ import { useMyReservations } from '../components/Layout';
 import { useOnline } from '../lib/useOnline';
 import { useAccent } from '../lib/useAccent';
 import { colors } from '../theme';
+import CategoryTitle from '../components/CategoryTitle';
 
 const dateFmt = new Intl.DateTimeFormat('fr-FR', { day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit' });
 
@@ -133,7 +134,7 @@ export default function ItemPage() {
       <div>
         <BackLink to={isMine ? '/' : `/listes/${item.person_id}`} label={isMine ? 'Ma liste' : ownerName} />
         <Stack gap={6}>
-          {item.category && <Text c="dimmed" size="sm" fw={600} tt="uppercase">{item.category}</Text>}
+          {item.category && <Text size="sm" fw={800} tt="uppercase" style={{ color: colors.primary, letterSpacing: 0.4 }}>{item.category}</Text>}
           <Title order={1} style={{ overflowWrap: 'anywhere' }}>{item.title}</Title>
           {item.priority && <Group><PriorityBadge priority={item.priority} /></Group>}
           <Text c="dimmed" size="sm">Mis à jour le {updatedLabel(item, true)}</Text>
@@ -248,7 +249,7 @@ export default function ItemPage() {
         <PageColumns side={side} sideWidth={420}>
           <Divider my="xs" hiddenFrom="md" />
           <Stack gap="sm">
-            <Title order={2}>Commentaires</Title>
+            <CategoryTitle>Commentaires</CategoryTitle>
             {comments.map((c) => (
               <Card key={c.id} padding="sm">
                 <Group justify="space-between" align="flex-start" wrap="nowrap">
