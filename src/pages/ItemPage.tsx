@@ -6,8 +6,9 @@ import { IconExternalLink } from '@tabler/icons-react';
 import { useMe, useSession } from '../auth/SessionProvider';
 import { supabase } from '../lib/supabase';
 import { commentsQuery, itemQuery } from '../lib/queries';
-import { canEditItem, errorMessage, ideaLabel, reservationAlert, updatedLabel } from '../lib/gift';
+import { canEditItem, errorMessage, reservationAlert, updatedLabel } from '../lib/gift';
 import type { GiftComment, ItemWithReservation } from '../lib/types';
+import IdeaTag from '../components/IdeaTag';
 import BackLink from '../components/BackLink';
 import ItemDrawer from '../components/ItemDrawer';
 import PriorityBadge from '../components/PriorityBadge';
@@ -182,9 +183,7 @@ export default function ItemPage() {
             </Button>
           )}
           {isIdea && (
-            <Text size="sm" c="dimmed">
-              💡 {ideaLabel(item, me.id, (id) => peopleById.get(id)?.display_name)}
-            </Text>
+            <IdeaTag item={item} meId={me.id} />
           )}
         </Stack>
       </Card>}

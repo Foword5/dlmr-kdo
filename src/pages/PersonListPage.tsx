@@ -4,7 +4,7 @@ import { ActionIcon, Alert, Badge, Button, Card, Center, Group, Loader, Segmente
 import PageColumns from '../components/PageColumns';
 import { IconBulb, IconChevronDown, IconChevronRight, IconChevronUp, IconMessage, IconPencil } from '@tabler/icons-react';
 import { useMe, useSession } from '../auth/SessionProvider';
-import { groupByCategory, groupByPriority, ideaLabel, reservationAlert } from '../lib/gift';
+import { groupByCategory, groupByPriority, reservationAlert } from '../lib/gift';
 import { useListSort, type ListSort } from '../lib/useListSort';
 import { useList, type ListItem } from '../lib/useList';
 import BackLink from '../components/BackLink';
@@ -15,6 +15,7 @@ import PersonAvatar from '../components/PersonAvatar';
 import PersonDrawer from '../components/PersonDrawer';
 import { useOnline } from '../lib/useOnline';
 import { useAccent, useAccentVars } from '../lib/useAccent';
+import IdeaTag from '../components/IdeaTag';
 import ReservedByTag from '../components/ReservedByTag';
 import { colors } from '../theme';
 import CategoryTitle from '../components/CategoryTitle';
@@ -89,9 +90,7 @@ export default function PersonListPage() {
                   <Stack gap="xs" style={{ flex: 1, minWidth: 0 }}>
                     <ItemSummary item={item} showCategory={sort === 'envie'} />
                     {isIdea && (
-                      <Text size="sm" c="dimmed">
-                        💡 {ideaLabel(item, me.id, (id) => peopleById.get(id)?.display_name)}
-                      </Text>
+                      <IdeaTag item={item} meId={me.id} />
                     )}
                     <Group gap="md">
                       <ReservationLine item={item} meId={me.id} />
