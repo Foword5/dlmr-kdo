@@ -150,7 +150,15 @@ export default function Layout() {
       )}
       <AppShell.Main style={{ paddingTop: desktop ? undefined : 'env(safe-area-inset-top, 0px)' }}>
         {!online && <OfflineBanner />}
-        <Box maw={{ base: 480, md: 1200 }} mx="auto" px={{ base: 20, md: 32 }} py={{ base: 20, md: 28 }}>
+        <Box
+          maw={{ base: 480, md: 1200 }}
+          mx="auto"
+          px={{ base: 20, md: 32 }}
+          pt={{ base: 20, md: 28 }}
+          // Téléphone : marge du bas qui inclut la zone du geste d'accueil, pour que
+          // la barre du bas ne recouvre jamais le dernier élément (appli installée).
+          pb={desktop ? 28 : 'calc(24px + env(safe-area-inset-bottom, 0px))'}
+        >
           <Outlet context={{ myReservations, refreshReservations } satisfies LayoutContext} />
         </Box>
       </AppShell.Main>

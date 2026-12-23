@@ -22,3 +22,8 @@
     top: calc(var(--app-shell-header-offset, 0px) + 28px);
   }
 }
+
+/* Bouton rouge clair (« Se déconnecter ») : en sombre, Mantine met un rose presque blanc. */
+[data-mantine-color-scheme='dark'] .kdo-danger {
+  --button-color: var(--mantine-color-red-4) !important;
+}
