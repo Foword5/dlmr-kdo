@@ -96,3 +96,15 @@ export function errorMessage(e: unknown): string {
   }
   return 'Une erreur est survenue.';
 }
+
+/** Le cadeau est-il modifiable / retirable par moi ? (même règle que la RLS) */
+export function canEditItem(item: Item, meId: string): boolean {
+  return item.created_by === meId || (item.created_by === null && item.person_id !== meId);
+}
+
+/** « Idée de Marie », « Idée de toi » ou « Proposition » (sans auteur). */
+export function ideaLabel(item: Item, meId: string, nameOf: (id: string) => string | undefined): string {
+  if (item.created_by === null) return 'Proposition';
+  if (item.created_by === meId) return 'Idée de toi';
+  return `Idée de ${nameOf(item.created_by) ?? 'quelqu’un'}`;
+}

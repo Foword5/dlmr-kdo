@@ -19,6 +19,7 @@ Chaque membre de la famille a **une liste de Noël permanente** (pas de date de 
 | **Propriétaire** | La personne à qui appartient la liste. |
 | **Souhait** | Cadeau ajouté par le propriétaire sur sa propre liste. |
 | **Idée** | Cadeau ajouté par quelqu'un d'autre sur la liste d'une personne. Invisible pour celle-ci. |
+| **Proposition** | Idée **sans auteur** (`created_by` NULL), affichée « Proposition » au lieu de « Idée de … ». Sert aux idées importées (tableur de Noël) ; l'appli ne crée jamais d'idée anonyme. |
 | **Cadeau** | Terme générique : souhait ou idée (même objet technique). |
 
 ## 3. Personnes
@@ -69,7 +70,7 @@ Une fois rattachée, la personne ne voit plus que ce qu'elle a ajouté elle-mêm
 - **Ajout rapide** sur sa liste : un champ texte, Entrée → le souhait est créé avec son seul titre ; le reste se complète avec « Modifier ».
 - **Cacher un souhait** (icône d'œil en haut à droite de la carte, sur sa liste) : il reste sur sa liste, en pointillés et grisé, œil barré, mais disparaît pour les autres et ne peut plus être réservé — **garanti par la RLS** (`item.hidden`). Celui qui l'avait déjà réservé le voit encore (avec la mention « Caché par X. »). Cacher/afficher ne déclenche pas l'alerte « modifié ».
 
-- Un cadeau n'est modifiable que par **celui qui l'a créé**.
+- Un cadeau n'est modifiable que par **celui qui l'a créé**. Une **proposition** (sans auteur) est modifiable et retirable par **tout le monde sauf le propriétaire de la liste** ; elle ne peut pas être cachée.
 - Une catégorie n'est pas une entité séparée : elle vit sur le cadeau, donc **elle hérite de sa visibilité**. Une catégorie inventée par Marie sur une idée pour Paul n'apparaît jamais chez Paul.
 
 ### Retrait d'un cadeau (2 cas)
@@ -165,7 +166,7 @@ erDiagram
     ITEM {
         uuid id PK
         uuid person_id FK "liste concernée"
-        uuid created_by FK "auteur (person.id)"
+        uuid created_by FK "auteur (person.id), NULL = proposition"
         text title "obligatoire"
         text category "optionnel"
         text description "optionnel"
@@ -261,7 +262,7 @@ Notation : `me = my_person_id()`, `owner = item.person_id`.
 | Table | SELECT | INSERT | UPDATE | DELETE |
 |---|---|---|---|---|
 | `person` | tout authentifié | tout authentifié, avec `user_id` NULL (personne sans compte) | `display_name` et `avatar`, si `user_id = auth.uid()` ou `user_id IS NULL` | si `user_id IS NULL` et aucun cadeau |
-| `item` | voir ci-dessous | `created_by = me` | `created_by = me`, cadeau `active` (statut via `remove_item()`) | — (retrait via `remove_item()`) |
+| `item` | voir ci-dessous | `created_by = me` | (`created_by = me` ou `created_by IS NULL AND owner ≠ me`), cadeau `active` (statut via `remove_item()`) | — (retrait via `remove_item()`, mêmes droits) |
 | `reservation` | `owner ≠ me` | `reserved_by = me`, `owner ≠ me`, cadeau `active` | `reserved_by = me` (champ `acknowledged_at`) | `reserved_by = me` |
 | `comment` | `owner ≠ me` | `author_id = me`, `owner ≠ me` | — | `author_id = me` |
 

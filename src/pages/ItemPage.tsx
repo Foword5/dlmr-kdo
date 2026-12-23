@@ -6,7 +6,7 @@ import { IconExternalLink } from '@tabler/icons-react';
 import { useMe, useSession } from '../auth/SessionProvider';
 import { supabase } from '../lib/supabase';
 import { commentsQuery, itemQuery } from '../lib/queries';
-import { errorMessage, reservationAlert } from '../lib/gift';
+import { canEditItem, errorMessage, ideaLabel, reservationAlert } from '../lib/gift';
 import type { GiftComment, ItemWithReservation } from '../lib/types';
 import BackLink from '../components/BackLink';
 import ItemDrawer from '../components/ItemDrawer';
@@ -75,7 +75,7 @@ export default function ItemPage() {
   const owner = peopleById.get(item.person_id);
   const ownerName = owner?.display_name ?? 'La personne';
   const isMine = item.person_id === me.id;
-  const isAuthor = item.created_by === me.id;
+  const canEdit = canEditItem(item, me.id);
   const isIdea = item.created_by !== item.person_id;
   const r = item.reservation;
   const reservedByMe = r?.reserved_by === me.id;
@@ -163,13 +163,13 @@ export default function ItemPage() {
           )}
           {isIdea && (
             <Text size="sm" c="dimmed">
-              💡 Idée de {isAuthor ? 'toi' : peopleById.get(item.created_by)?.display_name ?? 'quelqu’un'}
+              💡 {ideaLabel(item, me.id, (id) => peopleById.get(id)?.display_name)}
             </Text>
           )}
         </Stack>
       </Card>}
 
-      {online && isAuthor && active && (
+      {online && canEdit && active && (
         <Group grow gap="sm">
           <Button variant="light" h={48} onClick={() => setEditing(true)}>Modifier</Button>
           <Button variant="default" h={48} onClick={() => setRemoving(true)}>Retirer</Button>
