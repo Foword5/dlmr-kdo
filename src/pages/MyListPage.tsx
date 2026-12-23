@@ -1,7 +1,7 @@
 import { useRef, useState } from 'react';
-import { ActionIcon, Alert, Anchor, Badge, Button, Card, Center, Group, Loader, Stack, Text, TextInput, Title } from '@mantine/core';
+import { ActionIcon, Alert, Anchor, Button, Card, Center, Group, Loader, Stack, Text, TextInput, Title } from '@mantine/core';
 import { notifications } from '@mantine/notifications';
-import { IconEyeOff, IconPlus } from '@tabler/icons-react';
+import { IconEye, IconEyeOff, IconPlus } from '@tabler/icons-react';
 import { supabase } from '../lib/supabase';
 import { errorMessage } from '../lib/gift';
 import { useAccent } from '../lib/useAccent';
@@ -90,24 +90,38 @@ export default function MyListPage() {
             {group.map((item) => (
               <Card key={item.id} style={item.hidden ? { borderStyle: 'dashed' } : undefined}>
                 <Stack gap="sm">
-                  {item.hidden && (
-                    <Badge variant="default" leftSection={<IconEyeOff size={14} />} tt="none" style={{ alignSelf: 'flex-start' }}>
-                      Caché pour les autres
-                    </Badge>
-                  )}
-                  <div style={item.hidden ? { opacity: 0.55 } : undefined}><ItemSummary item={item} /></div>
+                  <Group wrap="nowrap" align="flex-start" gap="xs">
+                    <div style={{ flex: 1, minWidth: 0, opacity: item.hidden ? 0.55 : undefined }}>
+                      <ItemSummary item={item} />
+                    </div>
+                    {(online || item.hidden) && (
+                      <ActionIcon
+                        variant={item.hidden ? 'filled' : 'subtle'}
+                        color="gray"
+                        size={40}
+                        radius={20}
+                        mt={-6}
+                        mr={-6}
+                        disabled={!online}
+                        loading={toggling === item.id}
+                        aria-label={item.hidden ? 'Caché pour les autres — afficher' : 'Cacher pour les autres'}
+                        aria-pressed={item.hidden}
+                        title={item.hidden ? 'Caché pour les autres' : 'Cacher pour les autres'}
+                        onClick={() => toggleHidden(item)}
+                      >
+                        {item.hidden ? <IconEyeOff size={22} /> : <IconEye size={22} />}
+                      </ActionIcon>
+                    )}
+                  </Group>
                   {item.url && (
                     <Anchor href={item.url} target="_blank" rel="noopener noreferrer" size="sm" c={colors.softText}>
                       Voir le lien ↗
                     </Anchor>
                   )}
                   {online && (
-                    <Group grow gap="xs">
-                      <Button variant="light" h={44} px={8} onClick={() => openDrawer(item)}>Modifier</Button>
-                      <Button variant="default" h={44} px={8} loading={toggling === item.id} onClick={() => toggleHidden(item)}>
-                        {item.hidden ? 'Afficher' : 'Cacher'}
-                      </Button>
-                      <Button variant="default" h={44} px={8} onClick={() => setRemoving(item)}>Retirer</Button>
+                    <Group grow gap="sm">
+                      <Button variant="light" h={44} onClick={() => openDrawer(item)}>Modifier</Button>
+                      <Button variant="default" h={44} onClick={() => setRemoving(item)}>Retirer</Button>
                     </Group>
                   )}
                 </Stack>

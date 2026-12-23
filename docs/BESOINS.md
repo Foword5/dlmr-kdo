@@ -67,7 +67,7 @@ Une fois rattachée, la personne ne voit plus que ce qu'elle a ajouté elle-mêm
 | Priorité (« envie », saisie en 1 à 3 cœurs ; **souhaits seulement**, jamais sur une idée) | non | 1 = 3 cœurs, 2 = 2 cœurs, 3 = 1 cœur. Affichée **en cœurs seulement** (le libellé « J'en rêve »… reste pour les lecteurs d'écran). |
 
 - **Ajout rapide** sur sa liste : un champ texte, Entrée → le souhait est créé avec son seul titre ; le reste se complète avec « Modifier ».
-- **Cacher un souhait** (« Cacher » / « Afficher » sur sa liste) : il reste sur sa liste, en pointillés, mais disparaît pour les autres et ne peut plus être réservé — **garanti par la RLS** (`item.hidden`). Celui qui l'avait déjà réservé le voit encore (avec la mention « Caché par X. »). Cacher/afficher ne déclenche pas l'alerte « modifié ».
+- **Cacher un souhait** (icône d'œil en haut à droite de la carte, sur sa liste) : il reste sur sa liste, en pointillés et grisé, œil barré, mais disparaît pour les autres et ne peut plus être réservé — **garanti par la RLS** (`item.hidden`). Celui qui l'avait déjà réservé le voit encore (avec la mention « Caché par X. »). Cacher/afficher ne déclenche pas l'alerte « modifié ».
 
 - Un cadeau n'est modifiable que par **celui qui l'a créé**.
 - Une catégorie n'est pas une entité séparée : elle vit sur le cadeau, donc **elle hérite de sa visibilité**. Une catégorie inventée par Marie sur une idée pour Paul n'apparaît jamais chez Paul.
