@@ -1,0 +1,36 @@
+# Rappels « pense à mettre ta liste à jour » (un mois avant Noël et les anniversaires).
+# Tous les jours vers 10 h (heure de Paris) : appelle l'Edge Function `reminders`,
+# qui décide s'il y a quelque chose à envoyer ce jour-là.
+# Secrets GitHub : SUPABASE_PROJECT_URL (https://<ref>.supabase.co) et CRON_SECRET
+# (le même que celui de la fonction). Voir docs/EXPLOITATION.md.
+name: Rappels
+
+on:
+  schedule:
+    - cron: '7 8 * * *'
+  workflow_dispatch:
+    inputs:
+      date:
+        description: 'Simuler un jour (AAAA-MM-JJ), vide = aujourd’hui'
+        required: false
+
+permissions: {}
+
+jobs:
+  reminders:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Appeler la fonction
+        env:
+          SUPABASE_PROJECT_URL: ${{ secrets.SUPABASE_PROJECT_URL }}
+          CRON_SECRET: ${{ secrets.CRON_SECRET }}
+          DATE: ${{ inputs.date }}
+        run: |
+          body='{}'
+          if [ -n "$DATE" ]; then body="{\"date\":\"$DATE\"}"; fi
+          curl --fail-with-body --silent --show-error --max-time 60 \
+            -X POST "$SUPABASE_PROJECT_URL/functions/v1/reminders" \
+            -H "x-cron-secret: $CRON_SECRET" \
+            -H 'Content-Type: application/json' \
+            --data "$body"

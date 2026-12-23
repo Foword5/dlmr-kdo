@@ -10,6 +10,8 @@ export interface Person {
   /** Couleur de la liste (clé de LIST_COLORS) ; null = prune. */
   color: ListColor | null;
   user_id: string | null;
+  /** Anniversaire, année toujours 2000 (AAAA-MM-JJ) ; null = non renseigné. */
+  birthday: string | null;
 }
 
 export interface Item {

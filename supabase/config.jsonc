@@ -453,7 +453,10 @@
   // Fonction « inviter par e-mail » : le jeton est vérifié dans la fonction elle-même
   // (compatible avec les nouvelles clés de signature JWT).
   "functions": {
-    "invite": { "verify_jwt": false }
+    "invite": { "verify_jwt": false },
+    // Notifications : jeton vérifié dans la fonction / secret CRON_SECRET pour les rappels.
+    "notify-reservation": { "verify_jwt": false },
+    "reminders": { "verify_jwt": false }
   },
 
   "edge_runtime": {

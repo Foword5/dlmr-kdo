@@ -8,10 +8,11 @@ import {
   IconChevronRight, IconDeviceMobile, IconLock, IconLogout, IconMoon, IconPalette, IconPencil, IconSun,
 } from '@tabler/icons-react';
 import { useMe, useSession } from '../auth/SessionProvider';
-import { supabase } from '../lib/supabase';
+import { signOut } from '../lib/push';
 import PersonAvatar from '../components/PersonAvatar';
 import PersonDrawer from '../components/PersonDrawer';
 import InviteCard from '../components/InviteCard';
+import NotificationsCard from '../components/NotificationsCard';
 import SectionTitle from '../components/SectionTitle';
 import { useOnline } from '../lib/useOnline';
 import { colors } from '../theme';
@@ -45,7 +46,7 @@ export default function SettingsPage() {
           </Group>
           {online && (
             <Button variant="light" h={48} leftSection={<IconPencil size={20} />} onClick={() => setEditing(true)}>
-              Nom, image et couleur
+              Nom, image, couleur, anniversaire
             </Button>
           )}
         </Stack>
@@ -72,6 +73,8 @@ export default function SettingsPage() {
         </Stack>
       </Card>
 
+      {online && <NotificationsCard />}
+
       {online && <InviteCard />}
 
       <Stack gap="md">
@@ -93,7 +96,7 @@ export default function SettingsPage() {
         className="kdo-danger"
         h={52}
         leftSection={<IconLogout size={20} />}
-        onClick={() => supabase.auth.signOut()}
+        onClick={() => void signOut()}
       >
         Se déconnecter
       </Button>

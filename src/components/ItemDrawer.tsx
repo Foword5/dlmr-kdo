@@ -3,6 +3,7 @@ import { Autocomplete, Button, Stack, Text, Textarea, TextInput } from '@mantine
 import Sheet from './Sheet';
 import { useForm } from '@mantine/form';
 import { notifications } from '@mantine/notifications';
+import { notifyReservation } from '../lib/push';
 import { supabase } from '../lib/supabase';
 import { errorMessage, isValidUrl, normalizeUrl } from '../lib/gift';
 import HeartRating from './HeartRating';
@@ -78,6 +79,7 @@ export default function ItemDrawer({ opened, onClose, onSaved, personId, item, c
       return;
     }
     notifications.show({ message: item ? 'Modifications enregistrées.' : 'Cadeau ajouté !' });
+    if (item) notifyReservation(item.id);
     onSaved();
     onClose();
   }

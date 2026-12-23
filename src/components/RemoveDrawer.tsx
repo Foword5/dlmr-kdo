@@ -3,6 +3,7 @@ import { Button, Stack, Text } from '@mantine/core';
 import Sheet from './Sheet';
 import { notifications } from '@mantine/notifications';
 import { supabase } from '../lib/supabase';
+import { notifyReservation } from '../lib/push';
 import { errorMessage } from '../lib/gift';
 import type { Item, ItemStatus } from '../lib/types';
 
@@ -28,6 +29,7 @@ export default function RemoveDrawer({ item, onClose, onRemoved, ownWish, ownerN
       return;
     }
     notifications.show({ message: 'Cadeau retiré de la liste.' });
+    if (status === 'unwanted') notifyReservation(item.id);
     onRemoved();
     onClose();
   }
