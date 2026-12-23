@@ -13,24 +13,21 @@ import PriorityBadge from '../components/PriorityBadge';
 import PersonAvatar from '../components/PersonAvatar';
 import PersonDrawer from '../components/PersonDrawer';
 import { useOnline } from '../lib/useOnline';
+import { useAccent, useAccentVars } from '../lib/useAccent';
+import ReservedByTag from '../components/ReservedByTag';
 import { colors } from '../theme';
 
 function ReservationLine({ item, meId }: { item: ListItem; meId: string }) {
-  const { peopleById } = useSession();
   const r = item.reservation;
   if (item.status === 'unwanted') {
     return <Badge color={colors.badge} tt="none" radius="xs">N'en veut plus — tu l'avais réservé</Badge>;
   }
-  if (!r) return <Text size="sm" c="dimmed">Pas encore réservé</Text>;
-  if (r.reserved_by === meId) {
-    return (
-      <Text size="sm" fw={600} px={8} py={4} style={{ background: colors.soft, color: colors.softText, borderRadius: 4, alignSelf: 'flex-start' }}>
-        Tu l'as réservé
-        {reservationAlert(item, r) && <Text span c={colors.badge} fw={700}> · modifié depuis</Text>}
-      </Text>
-    );
-  }
-  return <Text size="sm" fw={600}>Réservé par {peopleById.get(r.reserved_by)?.display_name ?? 'quelqu’un'}</Text>;
+  if (!r) return null;
+  return (
+    <ReservedByTag personId={r.reserved_by} meId={meId}>
+      {r.reserved_by === meId && reservationAlert(item, r) && <Text span c={colors.badge} fw={700}> · modifié depuis</Text>}
+    </ReservedByTag>
+  );
 }
 
 export default function PersonListPage() {
@@ -52,6 +49,8 @@ export default function PersonListPage() {
       return next;
     });
   const navigate = useNavigate();
+  const accent = useAccent();
+  const accentVars = useAccentVars();
 
   if (personId === me.id) return <Navigate to="/" replace />;
   if (!person) return <Navigate to="/listes" replace />;
@@ -82,7 +81,7 @@ export default function PersonListPage() {
           const nComments = item.comment[0]?.count ?? 0;
           return (
             <UnstyledButton key={item.id} component={Link} to={`/cadeau/${item.id}`}>
-              <Card style={item.reservation?.reserved_by === me.id ? { borderColor: colors.primary } : undefined}>
+              <Card style={item.reservation?.reserved_by === me.id ? { borderColor: accentVars(me.color)['--kdo-accent-text'], borderWidth: 2 } : undefined}>
                 <Group wrap="nowrap" align="flex-start">
                   <Stack gap="xs" style={{ flex: 1, minWidth: 0 }}>
                     <ItemSummary item={item} showCategory={sort === 'envie'} />
@@ -101,7 +100,7 @@ export default function PersonListPage() {
                       )}
                     </Group>
                   </Stack>
-                  <IconChevronRight size={22} color={colors.muted} style={{ flexShrink: 0, marginTop: 2 }} />
+                  <IconChevronRight size={22} style={{ color: colors.muted, flexShrink: 0, marginTop: 2 }} />
                 </Group>
               </Card>
             </UnstyledButton>
@@ -116,7 +115,7 @@ export default function PersonListPage() {
   const reservedAlerts = reserved.filter((i) => i.reservation!.reserved_by === me.id && reservationAlert(i, i.reservation!)).length;
 
   return (
-    <Stack gap="md">
+    <Stack gap="md" style={accent(person.color)}>
       <div>
         <BackLink to="/listes" label="Les autres" />
         <Group wrap="nowrap">
@@ -135,10 +134,6 @@ export default function PersonListPage() {
           )}
         </Group>
       </div>
-
-      <Text size="sm" px={12} py={10} style={{ background: colors.soft, color: colors.softText, borderRadius: 6 }}>
-        {person.display_name} ne voit ni les réservations, ni les idées des autres, ni les commentaires.
-      </Text>
 
       {online && (
         <Button leftSection={<IconBulb size={20} />} fullWidth h={52} onClick={() => setAdding(true)}>
@@ -166,7 +161,7 @@ export default function PersonListPage() {
       {loading ? (
         <Center py="xl"><Loader /></Center>
       ) : items.length === 0 ? (
-        <Card><Text c="dimmed" ta="center">Rien sur cette liste pour l'instant.</Text></Card>
+        <Card><Text c="dimmed" ta="center">Liste vide.</Text></Card>
       ) : (
         <>
           {available.length === 0 && (

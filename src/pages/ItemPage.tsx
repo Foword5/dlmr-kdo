@@ -15,6 +15,7 @@ import RemoveDrawer from '../components/RemoveDrawer';
 import WarnAlert from '../components/WarnAlert';
 import { useMyReservations } from '../components/Layout';
 import { useOnline } from '../lib/useOnline';
+import { useAccent } from '../lib/useAccent';
 import { colors } from '../theme';
 
 const dateFmt = new Intl.DateTimeFormat('fr-FR', { day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit' });
@@ -22,6 +23,7 @@ const dateFmt = new Intl.DateTimeFormat('fr-FR', { day: 'numeric', month: 'long'
 export default function ItemPage() {
   const me = useMe();
   const online = useOnline();
+  const accent = useAccent();
   const { itemId } = useParams();
   const { peopleById } = useSession();
   const { refreshReservations } = useMyReservations();
@@ -106,8 +108,10 @@ export default function ItemPage() {
     await load();
   }
 
+  const reserver = r ? peopleById.get(r.reserved_by) : undefined;
+
   return (
-    <Stack gap="md">
+    <Stack gap="md" style={accent(owner?.color)}>
       <div>
         <BackLink to={isMine ? '/' : `/listes/${item.person_id}`} label={isMine ? 'Ma liste' : ownerName} />
         <Stack gap={6}>
@@ -120,7 +124,6 @@ export default function ItemPage() {
       {online && alert === 'modified' && (
         <WarnAlert title="Modifié depuis ta réservation">
           <Stack gap={8}>
-            <Text inherit>Relis le détail ci-dessous pour vérifier que ça te convient toujours.</Text>
             <Button variant="white" color="dark" h={44} loading={busy} onClick={() => acknowledge('Parfait, c’est noté.')}>
               C'est bon
             </Button>
@@ -130,7 +133,6 @@ export default function ItemPage() {
       {online && item.status === 'unwanted' && reservedByMe && (
         <WarnAlert title={`${ownerName} n'en veut plus`}>
           <Stack gap={8}>
-            <Text inherit>Tu peux libérer ta réservation, ou la garder si tu l'as déjà acheté.</Text>
             <Button variant="white" color="dark" h={44} loading={busy} onClick={release}>Libérer ma réservation</Button>
             {alert === 'unwanted' && (
               <Button variant="subtle" color="dark" h={44} loading={busy} onClick={() => acknowledge('Tu gardes ta réservation.')}>
@@ -141,12 +143,10 @@ export default function ItemPage() {
         </WarnAlert>
       )}
 
-      <Card>
+      {(item.description || item.url || isIdea) && <Card>
         <Stack gap="sm">
-          {item.description ? (
+          {item.description && (
             <Text style={{ whiteSpace: 'pre-line', overflowWrap: 'anywhere' }}>{item.description}</Text>
-          ) : (
-            <Text c="dimmed">Pas de description.</Text>
           )}
           {item.url && (
             <Button
@@ -167,7 +167,7 @@ export default function ItemPage() {
             </Text>
           )}
         </Stack>
-      </Card>
+      </Card>}
 
       {online && isAuthor && active && (
         <Group grow gap="sm">
@@ -182,24 +182,25 @@ export default function ItemPage() {
             <Button fullWidth h={52} loading={busy} onClick={reserve}>Je le réserve</Button>
           )}
           {active && r && reservedByMe && (
-            <Card style={{ background: colors.soft, borderColor: colors.soft }}>
+            <Card style={{ ...accent(me.color), background: colors.soft, borderColor: colors.soft }}>
               <Stack gap="sm">
                 <Text fw={700} c={colors.softText}>Tu l'as réservé ✓</Text>
+                {item.hidden && (
+                  <Text size="sm" c={colors.softText}>Caché par {ownerName}.</Text>
+                )}
                 {online && <Button variant="default" h={44} loading={busy} onClick={release}>Annuler ma réservation</Button>}
               </Stack>
             </Card>
           )}
           {active && r && !reservedByMe && (
-            <Card>
-              <Text fw={600}>Réservé par {peopleById.get(r.reserved_by)?.display_name ?? 'quelqu’un'}</Text>
+            <Card style={{ ...accent(reserver?.color), background: colors.soft, borderColor: colors.soft }}>
+              <Text fw={700} c={colors.softText}>Réservé par {reserver?.display_name ?? 'quelqu’un'}</Text>
             </Card>
           )}
 
           <Divider my="xs" />
           <Stack gap="sm">
             <Title order={2}>Commentaires</Title>
-            <Text size="sm" c="dimmed">{ownerName} ne voit pas ces messages.</Text>
-            {comments.length === 0 && <Text c="dimmed">Pas encore de commentaire.</Text>}
             {comments.map((c) => (
               <Card key={c.id} padding="sm">
                 <Group justify="space-between" align="flex-start" wrap="nowrap">

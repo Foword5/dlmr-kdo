@@ -1,7 +1,8 @@
 import { useState } from 'react';
-import { Button, Card, Stack, Text, TextInput, Title } from '@mantine/core';
+import { Button, Card, Stack, Text, TextInput } from '@mantine/core';
 import { notifications } from '@mantine/notifications';
-import { IconMail } from '@tabler/icons-react';
+import { IconMail, IconUserPlus } from '@tabler/icons-react';
+import SectionTitle from './SectionTitle';
 import { FunctionsFetchError, FunctionsHttpError } from '@supabase/supabase-js';
 import { supabase } from '../lib/supabase';
 
@@ -49,10 +50,9 @@ export default function InviteCard() {
     <Card>
       <form onSubmit={(e) => { e.preventDefault(); void invite(); }}>
         <Stack gap="md">
-          <Title order={2}>Inviter quelqu'un</Title>
+          <SectionTitle icon={IconUserPlus}>Inviter quelqu'un</SectionTitle>
           <Text c="dimmed" size="sm">
-            La personne recevra un e-mail pour choisir son mot de passe. À sa première connexion,
-            elle choisira sa liste (si elle en a déjà une) ou créera la sienne.
+            Elle recevra un e-mail pour choisir son mot de passe.
           </Text>
           <TextInput
             label="Son adresse e-mail"

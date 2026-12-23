@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Group, Stack, Text, UnstyledButton } from '@mantine/core';
+import { Group, Stack, UnstyledButton } from '@mantine/core';
 import { IconHeart, IconHeartFilled } from '@tabler/icons-react';
 import { heartsToPriority, PRIORITIES } from '../lib/gift';
 import type { Priority } from '../lib/types';
@@ -10,12 +10,11 @@ interface Props {
   onChange: (p: Priority | null) => void;
 }
 
-/** Saisie du niveau d'envie en 1 à 3 cœurs ; retoucher le même cœur efface. */
+/** Saisie du niveau d'envie en 1 à 3 cœurs, sans texte ; retoucher le même cœur efface. */
 export default function HeartRating({ value, onChange }: Props) {
   const [hover, setHover] = useState<number | null>(null);
   const current = value ? PRIORITIES[value].hearts : 0;
   const shown = hover ?? current;
-  const label = shown ? PRIORITIES[heartsToPriority(shown)].label : 'Pas précisé';
 
   return (
     <Stack gap={4}>
@@ -42,17 +41,11 @@ export default function HeartRating({ value, onChange }: Props) {
                 transform: on ? 'scale(1.05)' : undefined,
               }}
             >
-              <Icon size={36} color={on ? colors.heart : colors.heartEmpty} stroke={1.8} />
+              <Icon size={36} stroke={1.8} style={{ color: on ? colors.heart : colors.heartEmpty }} />
             </UnstyledButton>
           );
         })}
       </Group>
-      <Text size="sm" fw={600} c={shown ? colors.text : colors.muted}>
-        {label}
-        {current > 0 && hover === null && (
-          <Text span c="dimmed" fw={400}> · touche le même cœur pour effacer</Text>
-        )}
-      </Text>
     </Stack>
   );
 }

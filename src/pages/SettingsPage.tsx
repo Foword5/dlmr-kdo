@@ -1,38 +1,33 @@
 import { useState } from 'react';
-import { Button, Card, Group, PasswordInput, Stack, Text, Title } from '@mantine/core';
-import { useForm } from '@mantine/form';
-import { notifications } from '@mantine/notifications';
-import { IconLogout, IconPencil } from '@tabler/icons-react';
+import { Link } from 'react-router-dom';
+import {
+  Button, Card, Center, Group, SegmentedControl, Stack, Text, ThemeIcon, Title, UnstyledButton,
+  useMantineColorScheme, type MantineColorScheme,
+} from '@mantine/core';
+import {
+  IconChevronRight, IconDeviceMobile, IconLock, IconLogout, IconMoon, IconPalette, IconPencil, IconSun,
+} from '@tabler/icons-react';
 import { useMe, useSession } from '../auth/SessionProvider';
 import { supabase } from '../lib/supabase';
-import { errorMessage } from '../lib/gift';
 import PersonAvatar from '../components/PersonAvatar';
 import PersonDrawer from '../components/PersonDrawer';
 import InviteCard from '../components/InviteCard';
+import SectionTitle from '../components/SectionTitle';
 import { useOnline } from '../lib/useOnline';
+import { colors } from '../theme';
+
+const SCHEMES: { value: MantineColorScheme; label: string; Icon: typeof IconSun }[] = [
+  { value: 'light', label: 'Clair', Icon: IconSun },
+  { value: 'dark', label: 'Sombre', Icon: IconMoon },
+  { value: 'auto', label: 'Auto', Icon: IconDeviceMobile },
+];
 
 export default function SettingsPage() {
   const me = useMe();
   const online = useOnline();
   const { session } = useSession();
   const [editing, setEditing] = useState(false);
-  const [busy, setBusy] = useState(false);
-  const form = useForm({
-    initialValues: { password: '', confirm: '' },
-    validate: {
-      password: (v) => (v.length >= 8 ? null : 'Au moins 8 caractères.'),
-      confirm: (v, values) => (v === values.password ? null : 'Les deux mots de passe ne sont pas identiques.'),
-    },
-  });
-
-  async function changePassword({ password }: typeof form.values) {
-    setBusy(true);
-    const { error } = await supabase.auth.updateUser({ password });
-    setBusy(false);
-    if (error) return form.setFieldError('password', errorMessage(error));
-    form.reset();
-    notifications.show({ message: 'Mot de passe changé !' });
-  }
+  const { colorScheme, setColorScheme } = useMantineColorScheme();
 
   return (
     <Stack gap="md">
@@ -49,24 +44,46 @@ export default function SettingsPage() {
           </Group>
           {online && (
             <Button variant="light" h={48} leftSection={<IconPencil size={20} />} onClick={() => setEditing(true)}>
-              Changer mon nom ou image
+              Nom, image et couleur
             </Button>
           )}
         </Stack>
       </Card>
 
-      {online && <Card>
-        <form onSubmit={form.onSubmit(changePassword)}>
-          <Stack gap="md">
-            <Title order={2}>Mot de passe</Title>
-            <PasswordInput label="Nouveau mot de passe" autoComplete="new-password" {...form.getInputProps('password')} />
-            <PasswordInput label="Le même, encore une fois" autoComplete="new-password" {...form.getInputProps('confirm')} />
-            <Button type="submit" h={48} loading={busy}>Changer mon mot de passe</Button>
-          </Stack>
-        </form>
-      </Card>}
+      <Card>
+        <Stack gap="sm">
+          <SectionTitle icon={IconPalette}>Apparence</SectionTitle>
+          <SegmentedControl
+            fullWidth
+            size="md"
+            value={colorScheme}
+            onChange={(v) => setColorScheme(v as MantineColorScheme)}
+            data={SCHEMES.map(({ value, label, Icon }) => ({
+              value,
+              label: (
+                <Center style={{ gap: 6 }}>
+                  <Icon size={18} />
+                  <span>{label}</span>
+                </Center>
+              ),
+            }))}
+          />
+        </Stack>
+      </Card>
 
       {online && <InviteCard />}
+
+      {online && (
+        <UnstyledButton component={Link} to="/parametres/mot-de-passe">
+          <Card>
+            <Group wrap="nowrap">
+              <ThemeIcon variant="light" size={36} radius="md"><IconLock size={20} /></ThemeIcon>
+              <Text fw={600} style={{ flex: 1 }}>Changer mon mot de passe</Text>
+              <IconChevronRight size={22} style={{ color: colors.muted }} />
+            </Group>
+          </Card>
+        </UnstyledButton>
+      )}
 
       <Button
         variant="default"

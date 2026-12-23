@@ -38,7 +38,11 @@ On garde les styles dans le thème Mantine (`createTheme`) plutôt qu'en CSS ép
 | `warnBg` / `warnText` / `warnBorder` | `#FDF0DC` / `#7A4208` / `#EBC386` | Alertes « modifié depuis ta réservation », « Paul n'en veut plus » |
 | `overlay` | `rgba(35,27,42,.5)` | Voile derrière les panneaux du bas |
 
-Niveau d'envie en **cœurs** (`heart` `#D6336C`, vides `heartEmpty` `#D9CFE0`) suivis du libellé : ♥♥♥ « J'en rêve », ♥♥♡ « J'aimerais bien », ♥♡♡ « Si vous êtes à court d'idées ».
+Niveau d'envie en **cœurs seulement**, sans texte (`heart` `#D6336C`, vides `heartEmpty` `#D9CFE0`) : ♥♥♥ / ♥♥♡ / ♥♡♡.
+
+**Mode sombre** : Paramètres › Apparence (Clair / Sombre / Auto, Auto = réglage du téléphone ; mémorisé sur l'appareil). Valeurs sombres dans `src/theme.ts` (`dark`). Les composants n'utilisent jamais de couleur en dur : uniquement l'objet `colors`, qui renvoie des variables CSS.
+
+**Couleur de liste** : `LIST_COLORS` dans `src/theme.ts` (prune, mauve, rose, rouge, orange, vert, émeraude, turquoise, bleu, indigo). `useAccent()(couleur)` renvoie un style à poser sur un conteneur : il redéfinit les variables (`--kdo-accent`, `--kdo-soft`…, et celles de Mantine) pour tout ce qu'il contient. Pour les icônes, passer la couleur par `style={{ color }}` (pas l'attribut `color`).
 
 Tous les couples texte/fond visent un contraste ≥ 4,5:1 (WCAG AA).
 
@@ -82,7 +86,7 @@ export const theme = createTheme({
 
 - **Mobile first**, largeur de référence 390 px. Sur grand écran, contenu centré (max ~480 px).
 - **Barre du bas, 3 onglets** (hauteur 60 px) : « Ma liste » / « Les autres » / « Paramètres ». Icône discrète 18 px (trait fin) + libellé. Onglet actif : couleur `primary`, libellé en gras, pastille `soft` arrondie derrière l'icône. Pastille d'alerte agrégée sur « Les autres ».
-- **Écrans** : Ma liste · Les autres · Liste d'une personne (tri « Par catégorie » / « Par envie » en `SegmentedControl`, mémorisé sur l'appareil ; par envie, la carte montre la catégorie à la place des cœurs ; les cadeaux **déjà réservés** (par n'importe qui) sont regroupés en bas et masqués derrière un bouton « Voir les N cadeaux déjà réservés », avec pastille si l'un d'eux a une alerte) · Fiche cadeau (détail + réservation + commentaires) · Paramètres (nom et image, mot de passe, déconnexion). Nom et image (soi-même ou une personne sans compte) se modifient dans un panneau du bas avec une grille d'images ; une personne sans compte et sans cadeau peut y être retirée. Le retour se fait par un lien « ‹ Les autres » en haut.
+- **Écrans** : Ma liste · Les autres · Liste d'une personne (tri « Par catégorie » / « Par envie » en `SegmentedControl`, mémorisé sur l'appareil ; par envie, la carte montre la catégorie à la place des cœurs ; les cadeaux **déjà réservés** (par n'importe qui) sont regroupés en bas et masqués derrière un bouton « Voir les N cadeaux déjà réservés », avec pastille si l'un d'eux a une alerte) · Fiche cadeau (détail + réservation + commentaires) · Paramètres (profil, Apparence, Inviter quelqu'un, puis en bas « Changer mon mot de passe » → page à part `/parametres/mot-de-passe`, et déconnexion ; chaque carte a un titre avec une icône en pastille). Nom, image et couleur (soi-même ou une personne sans compte) se modifient dans un panneau du bas : grille d'images repliée sur 2 lignes avec une case « + Voir plus » (l'image choisie reste toujours visible) ; une personne sans compte et sans cadeau peut y être retirée. Le retour se fait par un lien « ‹ Les autres » en haut.
 - **Ajouter / retirer** dans un panneau qui monte du bas (Mantine `Drawer position="bottom"`).
 - À dessiner : connexion, mot de passe, « Qui êtes-vous ? ».
 

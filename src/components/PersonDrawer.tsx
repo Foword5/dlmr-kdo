@@ -6,6 +6,8 @@ import { errorMessage } from '../lib/gift';
 import type { Person } from '../lib/types';
 import { useSession } from '../auth/SessionProvider';
 import AvatarPicker from './AvatarPicker';
+import ColorPicker from './ColorPicker';
+import type { ListColor } from '../theme';
 
 interface Props {
   opened: boolean;
@@ -16,11 +18,12 @@ interface Props {
   onDeleted?: () => void;
 }
 
-/** Nom + image d'une personne : sa propre fiche, ou une fiche sans compte. */
+/** Nom, image et couleur de liste d'une personne : sa propre fiche, ou une fiche sans compte. */
 export default function PersonDrawer({ opened, onClose, person, onDeleted }: Props) {
   const { me, refreshPeople } = useSession();
   const [name, setName] = useState('');
   const [avatar, setAvatar] = useState<string | null>(null);
+  const [color, setColor] = useState<ListColor | null>(null);
   const [nameError, setNameError] = useState<string | null>(null);
   const [busy, setBusy] = useState<'save' | 'delete' | null>(null);
   const [confirmDelete, setConfirmDelete] = useState(false);
@@ -32,6 +35,7 @@ export default function PersonDrawer({ opened, onClose, person, onDeleted }: Pro
     if (!opened) return;
     setName(person?.display_name ?? '');
     setAvatar(person?.avatar ?? null);
+    setColor(person?.color ?? null);
     setNameError(null);
     setConfirmDelete(false);
   }, [opened, person]);
@@ -41,8 +45,8 @@ export default function PersonDrawer({ opened, onClose, person, onDeleted }: Pro
     if (!display_name) return setNameError('Saisis un prénom.');
     setBusy('save');
     const { error } = person
-      ? await supabase.from('person').update({ display_name, avatar }).eq('id', person.id)
-      : await supabase.from('person').insert({ display_name, avatar });
+      ? await supabase.from('person').update({ display_name, avatar, color }).eq('id', person.id)
+      : await supabase.from('person').insert({ display_name, avatar, color });
     setBusy(null);
     if (error) return setNameError(errorMessage(error));
     notifications.show({
@@ -74,7 +78,7 @@ export default function PersonDrawer({ opened, onClose, person, onDeleted }: Pro
 
   const title = !person
     ? 'Créer une liste'
-    : isMe ? 'Mon nom et mon image' : `Modifier ${person.display_name}`;
+    : isMe ? 'Mon nom, mon image, ma couleur' : `Modifier ${person.display_name}`;
 
   return (
     <Drawer
@@ -88,11 +92,7 @@ export default function PersonDrawer({ opened, onClose, person, onDeleted }: Pro
     >
       <Stack gap="md" maw={480} mx="auto" pb="md">
         {!person && (
-          <Text c="dimmed" size="sm">
-            Une liste sans compte : tout le monde pourra y proposer des idées. Si la personne veut
-            se connecter un jour, invite-la depuis les Paramètres : à sa première connexion, elle
-            choisira cette liste.
-          </Text>
+          <Text c="dimmed" size="sm">Pour quelqu'un qui ne se connecte pas.</Text>
         )}
         <TextInput
           label="Prénom"
@@ -104,6 +104,10 @@ export default function PersonDrawer({ opened, onClose, person, onDeleted }: Pro
         <Stack gap={6}>
           <Text fw={500}>Image</Text>
           <AvatarPicker value={avatar} onChange={setAvatar} name={name} />
+        </Stack>
+        <Stack gap={6}>
+          <Text fw={500}>Couleur de la liste</Text>
+          <ColorPicker value={color} onChange={setColor} />
         </Stack>
         <Button h={52} fullWidth loading={busy === 'save'} onClick={save}>
           {person ? 'Enregistrer' : 'Ajouter'}

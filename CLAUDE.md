@@ -64,6 +64,7 @@ Cloudflare Workers (projet `kdo`), connecté au dépôt GitHub (Workers & Pages 
 - Hors connexion : bandeau « Hors connexion » (`OfflineBanner`) et **tous les boutons d'action masqués** (`useOnline()`). Sans aucune copie : écran `OfflineScreen` ; si la page elle-même n'est pas en cache, `public/offline.html`. Ouverte hors ligne, l'appli se recharge au retour du réseau.
 - **Déconnexion = copie `kdo-data` effacée** (elle contient les réservations et commentaires du compte : le compte suivant sur le même téléphone ne doit pas les voir).
 - `public/_headers` : `sw.js` et le manifeste en `no-cache` (sinon les mises à jour tardent).
+- iPhone : `viewport-fit=cover` + marges `env(safe-area-inset-*)` sur la barre du bas (`Layout.tsx`), pour qu'elle ne colle pas à la barre du geste d'accueil.
 - Tester : `npm run build && npx vite preview` (le service worker n'est pas actif avec `npm run dev`). Changer `VERSION` dans `sw.js` si `offline.html` ou la liste `SHELL_FILES` change.
 
 ## Exploitation
