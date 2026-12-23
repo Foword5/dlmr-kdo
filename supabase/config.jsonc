@@ -282,12 +282,16 @@
       //   "sender_name": "Admin"
       // },
 
-      // E-mail d'invitation en français (à recopier dans le dashboard pour le Cloud :
-      // Authentication › Emails › Invite user).
+      // E-mails en français (à recopier dans le dashboard pour le Cloud :
+      // Authentication › Emails › Invite user / Reset password).
       "template": {
         "invite": {
           "subject": "Ta liste de cadeaux t'attend 🎁",
           "content_path": "./supabase/templates/invite.html"
+        },
+        "recovery": {
+          "subject": "Ton nouveau mot de passe 🔑",
+          "content_path": "./supabase/templates/recovery.html"
         }
       },
 
