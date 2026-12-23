@@ -7,10 +7,13 @@ import '@fontsource-variable/inter';
 import '@mantine/core/styles.css';
 import '@mantine/notifications/styles.css';
 import './layout.css';
+import { listenInstallPrompt } from './lib/install';
 import { theme, cssVariablesResolver } from './theme';
 import { SessionProvider } from './auth/SessionProvider';
 import App from './App';
 import { ReloadWhenBackOnline } from './components/OfflineScreen';
+
+listenInstallPrompt();
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
