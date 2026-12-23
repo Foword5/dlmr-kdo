@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { Badge, Button, Card, Group, Stack, Text, Title, UnstyledButton } from '@mantine/core';
+import { Badge, Button, Card, Group, SimpleGrid, Stack, Text, Title, UnstyledButton } from '@mantine/core';
+import PageColumns from '../components/PageColumns';
 import { IconChevronRight, IconUserPlus } from '@tabler/icons-react';
 import { useMe, useSession } from '../auth/SessionProvider';
 import { activeItemsQuery } from '../lib/queries';
@@ -43,10 +44,24 @@ export default function OthersPage() {
 
   const others = people.filter((p) => p.id !== me.id);
 
-  return (
-    <Stack gap="md">
-      <Title order={1}>Les autres</Title>
+  // Ordinateur : dans la colonne de gauche ; téléphone : sous la liste.
+  const createButton = (bp: 'md', mode: 'visible' | 'hidden') => (
+    <Button
+      variant="light"
+      leftSection={<IconUserPlus size={20} />}
+      h={48}
+      onClick={() => setAdding(true)}
+      {...(mode === 'visible' ? { visibleFrom: bp } : { hiddenFrom: bp })}
+    >
+      Créer une liste
+    </Button>
+  );
 
+  return (
+    <PageColumns side={<>
+      <Title order={1}>Les autres</Title>
+      {online && createButton('md', 'visible')}
+    </>}>
       {alerts.map(({ r, kind }) => {
         const owner = peopleById.get(r.item!.person_id)?.display_name ?? 'La personne';
         return (
@@ -63,11 +78,12 @@ export default function OthersPage() {
         );
       })}
 
+      <SimpleGrid cols={{ base: 1, md: 2 }} spacing="md">
       {others.map((p) => {
         const { total, free } = counts.get(p.id) ?? { total: 0, free: 0 };
         const a = alertsByPerson.get(p.id) ?? 0;
         return (
-          <UnstyledButton key={p.id} component={Link} to={`/listes/${p.id}`}>
+          <UnstyledButton key={p.id} component={Link} to={`/listes/${p.id}`} style={{ display: 'block' }}>
             <Card style={{ ...accent(p.color), minHeight: 72, borderLeft: '5px solid var(--kdo-accent)' }}>
               <Group wrap="nowrap">
                 <PersonAvatar person={p} size={48} />
@@ -86,12 +102,11 @@ export default function OthersPage() {
           </UnstyledButton>
         );
       })}
+      </SimpleGrid>
 
-      {online && <Button variant="light" leftSection={<IconUserPlus size={20} />} h={48} onClick={() => setAdding(true)}>
-        Créer une liste
-      </Button>}
+      {online && createButton('md', 'hidden')}
 
       <PersonDrawer opened={adding} onClose={() => setAdding(false)} />
-    </Stack>
+    </PageColumns>
   );
 }

@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
-import { Autocomplete, Button, Drawer, Stack, Text, Textarea, TextInput } from '@mantine/core';
+import { Autocomplete, Button, Stack, Text, Textarea, TextInput } from '@mantine/core';
+import Sheet from './Sheet';
 import { useForm } from '@mantine/form';
 import { notifications } from '@mantine/notifications';
 import { supabase } from '../lib/supabase';
@@ -82,15 +83,7 @@ export default function ItemDrawer({ opened, onClose, onSaved, personId, item, c
   }
 
   return (
-    <Drawer
-      opened={opened}
-      onClose={onClose}
-      position="bottom"
-      size="auto"
-      title={<Text fw={700} size="lg">{heading}</Text>}
-      closeButtonProps={{ 'aria-label': 'Fermer', size: 'lg' }}
-      styles={{ content: { borderTopLeftRadius: 10, borderTopRightRadius: 10, maxHeight: '92dvh' } }}
-    >
+    <Sheet opened={opened} onClose={onClose} title={heading}>
       <form onSubmit={form.onSubmit(submit)}>
         <Stack gap="md" maw={480} mx="auto" pb="md">
           <TextInput label="Nom du cadeau" withAsterisk placeholder="Ex. : un livre de cuisine" {...form.getInputProps('title')} />
@@ -113,6 +106,6 @@ export default function ItemDrawer({ opened, onClose, onSaved, personId, item, c
           </Button>
         </Stack>
       </form>
-    </Drawer>
+    </Sheet>
   );
 }

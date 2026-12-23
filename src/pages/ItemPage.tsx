@@ -13,6 +13,7 @@ import ItemDrawer from '../components/ItemDrawer';
 import PriorityBadge from '../components/PriorityBadge';
 import RemoveDrawer from '../components/RemoveDrawer';
 import WarnAlert from '../components/WarnAlert';
+import PageColumns from '../components/PageColumns';
 import { useMyReservations } from '../components/Layout';
 import { useOnline } from '../lib/useOnline';
 import { useAccent } from '../lib/useAccent';
@@ -127,8 +128,8 @@ export default function ItemPage() {
     navigate(`/listes/${item.person_id}`, { replace: true });
   }
 
-  return (
-    <Stack gap="md" style={accent(owner?.color)}>
+  const side = (
+    <>
       <div>
         <BackLink to={isMine ? '/' : `/listes/${item.person_id}`} label={isMine ? 'Ma liste' : ownerName} />
         <Stack gap={6}>
@@ -234,7 +235,18 @@ export default function ItemPage() {
             </Card>
           )}
 
-          <Divider my="xs" />
+        </>
+      )}
+    </>
+  );
+
+  return (
+    <div style={accent(owner?.color)}>
+      {isMine ? (
+        <Stack gap="md" maw={560}>{side}</Stack>
+      ) : (
+        <PageColumns side={side} sideWidth={420}>
+          <Divider my="xs" hiddenFrom="md" />
           <Stack gap="sm">
             <Title order={2}>Commentaires</Title>
             {comments.map((c) => (
@@ -270,7 +282,7 @@ export default function ItemPage() {
               </>
             )}
           </Stack>
-        </>
+        </PageColumns>
       )}
 
       <ItemDrawer
@@ -289,6 +301,6 @@ export default function ItemPage() {
         ownWish={isMine}
         ownerName={ownerName}
       />
-    </Stack>
+    </div>
   );
 }

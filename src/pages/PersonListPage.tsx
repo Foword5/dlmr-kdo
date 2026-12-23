@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { Link, Navigate, useNavigate, useParams } from 'react-router-dom';
-import { ActionIcon, Alert, Badge, Button, Card, Center, Group, Loader, SegmentedControl, Stack, Text, Title, UnstyledButton } from '@mantine/core';
+import { ActionIcon, Alert, Badge, Button, Card, Center, Group, Loader, SegmentedControl, SimpleGrid, Stack, Text, Title, UnstyledButton } from '@mantine/core';
+import PageColumns from '../components/PageColumns';
 import { IconBulb, IconChevronDown, IconChevronRight, IconChevronUp, IconMessage, IconPencil } from '@tabler/icons-react';
 import { useMe, useSession } from '../auth/SessionProvider';
 import { groupByCategory, groupByPriority, ideaLabel, reservationAlert } from '../lib/gift';
@@ -76,12 +77,13 @@ export default function PersonListPage() {
     groupsOf(list).map(({ key, header, items: group }) => (
       <Stack key={key} gap="sm">
         {header}
+        <SimpleGrid cols={{ base: 1, md: 2 }} spacing="md">
         {group.map((item) => {
           const isIdea = item.created_by !== item.person_id;
           const nComments = item.comment[0]?.count ?? 0;
           return (
-            <UnstyledButton key={item.id} component={Link} to={`/cadeau/${item.id}`}>
-              <Card style={item.reservation?.reserved_by === me.id ? { borderColor: accentVars(me.color)['--kdo-accent-text'], borderWidth: 2 } : undefined}>
+            <UnstyledButton key={item.id} component={Link} to={`/cadeau/${item.id}`} style={{ display: 'block', height: '100%' }}>
+              <Card style={{ height: '100%', ...(item.reservation?.reserved_by === me.id ? { borderColor: accentVars(me.color)['--kdo-accent-text'], borderWidth: 2 } : {}) }}>
                 <Group wrap="nowrap" align="flex-start">
                   <Stack gap="xs" style={{ flex: 1, minWidth: 0 }}>
                     <ItemSummary item={item} showCategory={sort === 'envie'} />
@@ -106,6 +108,7 @@ export default function PersonListPage() {
             </UnstyledButton>
           );
         })}
+        </SimpleGrid>
       </Stack>
     ));
 
@@ -115,7 +118,7 @@ export default function PersonListPage() {
   const reservedAlerts = reserved.filter((i) => i.reservation!.reserved_by === me.id && reservationAlert(i, i.reservation!)).length;
 
   return (
-    <Stack gap="md" style={accent(person.color)}>
+    <PageColumns style={accent(person.color)} side={<>
       <div>
         <BackLink to="/listes" label="Les autres" />
         <Group wrap="nowrap">
@@ -156,7 +159,7 @@ export default function PersonListPage() {
           />
         </Group>
       )}
-
+    </>}>
       {error && <Alert color="red">{error}</Alert>}
       {loading ? (
         <Center py="xl"><Loader /></Center>
@@ -203,6 +206,6 @@ export default function PersonListPage() {
         person={person}
         onDeleted={() => navigate('/listes', { replace: true })}
       />
-    </Stack>
+    </PageColumns>
   );
 }
