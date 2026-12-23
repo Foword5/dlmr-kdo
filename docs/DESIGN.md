@@ -1,4 +1,4 @@
-# Design — App Cadeaux Delamare
+# Design — Mère Noël
 
 Référence visuelle et ergonomique de l'interface. Complète [BESOINS.md](BESOINS.md) (fonctionnel) et [CLAUDE.md](../CLAUDE.md) (technique).
 
@@ -105,7 +105,7 @@ export const theme = createTheme({
 
 ### Version ordinateur (écran ≥ 62em ≈ 992 px)
 
-- **Navigation en haut** (logo « Liste de cadeaux » à gauche, onglets à droite) au lieu de la barre du bas.
+- **Navigation en haut** (logo « Mère Noël » à gauche, onglets à droite) au lieu de la barre du bas.
 - **Deux colonnes** (`PageColumns`, `src/layout.css`) : à gauche, fixe au défilement, le titre et les actions (ajout rapide, « Proposer une idée », tri, « Créer une liste ») ; à droite, les cartes **en grille de 2 colonnes**. Fiche cadeau : détails et réservation à gauche, commentaires à droite. Paramètres : cartes sur 2 colonnes.
 - **Fenêtres** (`Sheet`) : panneau qui monte du bas sur téléphone, **fenêtre centrée** (500 px) sur ordinateur.
 - Sur téléphone, rien ne change : une seule colonne, dans le même ordre.

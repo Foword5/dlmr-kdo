@@ -1,4 +1,4 @@
-# Besoins — App Cadeaux Delamare
+# Besoins — Mère Noël
 
 Document de référence fonctionnel. Fait foi sur la partie « Fonctionnalités » et « Schéma » du [CLAUDE.md](../CLAUDE.md).
 
