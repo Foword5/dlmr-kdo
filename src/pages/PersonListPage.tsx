@@ -17,6 +17,7 @@ import { useOnline } from '../lib/useOnline';
 import { useAccent, useAccentVars } from '../lib/useAccent';
 import ReservedByTag from '../components/ReservedByTag';
 import { colors } from '../theme';
+import CategoryTitle from '../components/CategoryTitle';
 
 function ReservationLine({ item, meId }: { item: ListItem; meId: string }) {
   const r = item.reservation;
@@ -63,13 +64,13 @@ export default function PersonListPage() {
           header: priority ? (
             <PriorityBadge priority={priority} />
           ) : (
-            <Text fw={700} c="dimmed" size="sm">Envie non précisée</Text>
+            <CategoryTitle>Envie non précisée</CategoryTitle>
           ),
           items: group,
         }))
       : groupByCategory(list).map(([category, group]) => ({
           key: category ?? '',
-          header: <Text fw={700} c="dimmed" size="sm" tt="uppercase">{category ?? 'Sans catégorie'}</Text>,
+          header: <CategoryTitle>{category ?? 'Sans catégorie'}</CategoryTitle>,
           items: group,
         }));
 
@@ -149,6 +150,8 @@ export default function PersonListPage() {
           <Text size="sm" c="dimmed" style={{ flexShrink: 0 }}>Trier</Text>
           <SegmentedControl
             fullWidth
+            color="var(--kdo-accent)"
+            className="kdo-accent-sc"
             style={{ flex: 1 }}
             value={sort}
             onChange={(v) => setSort(v as ListSort)}
@@ -173,7 +176,7 @@ export default function PersonListPage() {
           <Stack gap="md">{renderGroups(available)}</Stack>
           {reserved.length > 0 && (
             <Button
-              variant="default"
+              variant="light"
               h={48}
               mt="xs"
               onClick={() => setShowReserved((v) => !v)}

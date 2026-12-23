@@ -14,6 +14,7 @@ import RemoveDrawer from '../components/RemoveDrawer';
 import ItemSummary from '../components/ItemSummary';
 import { useOnline } from '../lib/useOnline';
 import { colors } from '../theme';
+import CategoryTitle from '../components/CategoryTitle';
 
 export default function MyListPage() {
   const me = useMe();
@@ -87,7 +88,7 @@ export default function MyListPage() {
       ) : (
         groupByCategory(active).map(([category, group]) => (
           <Stack key={category ?? ''} gap="sm">
-            <Text fw={700} c="dimmed" size="sm" tt="uppercase">{category ?? 'Sans catégorie'}</Text>
+            <CategoryTitle>{category ?? 'Sans catégorie'}</CategoryTitle>
             <SimpleGrid cols={{ base: 1, md: 2 }} spacing="md">
             {group.map((item) => (
               <Card key={item.id} style={{ height: '100%', ...(item.hidden ? { borderStyle: 'dashed' } : {}) }}>

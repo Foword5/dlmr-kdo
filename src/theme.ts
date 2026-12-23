@@ -61,17 +61,30 @@ const prune: MantineColorsTuple = ['#F6F1FA', '#EEE6F4', '#DCCBE8', '#C6AAD9', '
 // f : nuance des boutons (contraste suffisant avec du texte blanc) ;
 // st : nuance du texte sur fond pâle.
 // ---------------------------------------------------------------------------
+// Palettes ajoutées à celles de Mantine.
+const EXTRA_PALETTES = {
+  yellow: ['#fff9db', '#fff3bf', '#ffec99', '#ffe066', '#ffd43b', '#fcc419', '#fab005', '#e8a200', '#9a6f00', '#6b4d00'],
+  brown: ['#f8f1ec', '#efe2d8', '#e0c6b2', '#d0a888', '#c38f66', '#b37a4f', '#9a6440', '#7f5234', '#654129', '#4d311f'],
+  slate: ['#f1f3f5', '#e3e7eb', '#c7cfd8', '#a7b4c2', '#8b9bad', '#728499', '#5b6d82', '#47586b', '#364556', '#263240'],
+} as unknown as Record<string, MantineColorsTuple>;
+
 export const LIST_COLORS = {
   prune: { label: 'Prune', f: 6, st: 7 },
   grape: { label: 'Mauve', f: 8, st: 9 },
+  violet: { label: 'Violet', f: 7, st: 9 },
   pink: { label: 'Rose', f: 7, st: 9 },
   red: { label: 'Rouge', f: 8, st: 9 },
   orange: { label: 'Orange', f: 9, st: 9 },
+  // Vrai jaune : texte foncé sur les boutons (dark), texte sur fond clair plus foncé (t).
+  yellow: { label: 'Jaune', f: 6, st: 9, t: 8, dark: true },
+  lime: { label: 'Vert pomme', f: 9, st: 9 },
   green: { label: 'Vert', f: 8, st: 9 },
   teal: { label: 'Émeraude', f: 8, st: 9 },
   cyan: { label: 'Turquoise', f: 8, st: 9 },
   blue: { label: 'Bleu', f: 8, st: 9 },
   indigo: { label: 'Indigo', f: 7, st: 9 },
+  brown: { label: 'Marron', f: 7, st: 9 },
+  slate: { label: 'Ardoise', f: 7, st: 9 },
 } as const;
 
 export type ListColor = keyof typeof LIST_COLORS;
@@ -79,7 +92,7 @@ export type ListColor = keyof typeof LIST_COLORS;
 export const isListColor = (v: unknown): v is ListColor => typeof v === 'string' && v in LIST_COLORS;
 
 export function listPalette(name: ListColor | null | undefined): MantineColorsTuple {
-  return !name || name === 'prune' ? prune : DEFAULT_THEME.colors[name];
+  return !name || name === 'prune' ? prune : EXTRA_PALETTES[name] ?? DEFAULT_THEME.colors[name];
 }
 
 function alpha(hex: string, a: number): string {
@@ -90,16 +103,19 @@ function alpha(hex: string, a: number): string {
 /** Variables CSS d'une couleur de liste ; à poser sur un conteneur pour la limiter à celui-ci. */
 export function accentVars(name: ListColor | null | undefined, scheme: 'light' | 'dark'): Record<string, string> {
   const key: ListColor = name && isListColor(name) ? name : 'prune';
-  const { f, st } = LIST_COLORS[key];
+  const def: { f: number; st: number; t?: number; dark?: boolean } = LIST_COLORS[key];
+  const { f, st } = def;
   const c = listPalette(key);
   const v = scheme === 'dark'
     ? { accent: c[f], hover: c[Math.min(f + 1, 9)], text: c[3], soft: alpha(c[6], 0.22), softHover: alpha(c[6], 0.3), softText: c[2] }
-    : { accent: c[f], hover: c[Math.min(f + 1, 9)], text: c[f], soft: c[1], softHover: c[2], softText: c[st] };
+    : { accent: c[f], hover: c[Math.min(f + 1, 9)], text: c[def.t ?? f], soft: c[1], softHover: c[2], softText: c[st] };
   const vars: Record<string, string> = {
     '--kdo-accent': v.accent,
     '--kdo-accent-text': v.text,
     '--kdo-soft': v.soft,
     '--kdo-soft-text': v.softText,
+    // Texte sur un fond plein de la couleur (boutons) ; voir layout.css.
+    '--kdo-on-accent': def.dark ? '#3d2c00' : '#fff',
     // Composants Mantine sans couleur explicite (boutons, onglets, focus…)
     '--mantine-primary-color-filled': v.accent,
     '--mantine-primary-color-filled-hover': v.hover,

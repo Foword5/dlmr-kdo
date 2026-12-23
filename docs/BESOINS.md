@@ -34,7 +34,7 @@ Chaque membre de la famille a **une liste de Noël permanente** (pas de date de 
 
 ### Couleur de la liste
 
-- Chacun choisit une **couleur** pour sa liste (`person.color`, 10 couleurs ; vide = prune), au même endroit que son nom et son image, et modifiable par les mêmes personnes.
+- Chacun choisit une **couleur** pour sa liste (`person.color`, 15 couleurs ; vide = prune), au même endroit que son nom et son image, et modifiable par les mêmes personnes.
 - Elle colore sa liste et ses fiches cadeau quand les autres les consultent, sa carte dans « Les autres », ses initiales, et l'info **« Réservé par X »** (dans la couleur de X).
 
 ### Image de la personne

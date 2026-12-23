@@ -27,3 +27,9 @@
 [data-mantine-color-scheme='dark'] .kdo-danger {
   --button-color: var(--mantine-color-red-4) !important;
 }
+
+/* Texte des boutons pleins dans la couleur de la liste : foncé pour les couleurs claires (jaune).
+   --kdo-on-accent n'est défini que dans un conteneur coloré (accentVars) ; ailleurs, blanc. */
+.mantine-Button-root:is([data-variant='filled'], :not([data-variant])) { --button-color: var(--kdo-on-accent, #fff) !important; }
+.mantine-ActionIcon-root:is([data-variant='filled'], :not([data-variant])) { --ai-color: var(--kdo-on-accent, #fff) !important; }
+.kdo-accent-sc .mantine-SegmentedControl-label { --sc-label-color: var(--kdo-on-accent, #fff) !important; }

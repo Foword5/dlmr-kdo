@@ -1,3 +1,4 @@
+import { colors } from '../theme';
 import { Group, Stack, Text, Title } from '@mantine/core';
 import { IconLink } from '@tabler/icons-react';
 import PriorityBadge from './PriorityBadge';
@@ -26,7 +27,7 @@ export default function ItemSummary({ item, showCategory = false, showLink = tru
   return (
     <Stack gap={6}>
       {showCategory && item.category && (
-        <Text c="dimmed" size="xs" fw={700} tt="uppercase">{item.category}</Text>
+        <Text size="xs" fw={800} tt="uppercase" style={{ color: colors.primary, letterSpacing: 0.4 }}>{item.category}</Text>
       )}
       <Title order={2} style={{ overflowWrap: 'anywhere' }}>{item.title}</Title>
       {!showCategory && item.priority && (
