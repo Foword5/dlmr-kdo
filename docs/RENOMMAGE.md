@@ -141,7 +141,9 @@ Pour le navigateur, une nouvelle adresse = **un nouveau site** : il ne connaît 
   - Status code : **301**
   - **Preserve query string** : coché
   - Deploy.
-- [ ] Laisser `kdo.delamare.eu` en *Custom domain* du Worker (il faut qu'il reste « proxifié » par Cloudflare pour que la règle s'applique).
+- [ ] Il faut que `kdo.delamare.eu` reste « proxifié » par Cloudflare pour que la règle s'applique. Deux possibilités :
+  - le laisser en *Custom domain* du Worker (rien à faire dans les DNS) ;
+  - **ou**, si on l'a retiré du Worker, créer une entrée DNS « factice » dans la zone `delamare.eu` › DNS › Records : type `AAAA`, nom `kdo`, adresse `100::`, **Proxied** (nuage orange, obligatoire : en « DNS only » la règle ne s'applique pas). Supprimer avant toute autre entrée `kdo` restante.
 - [ ] Vérifier :
   ```bash
   curl -sI https://kdo.delamare.eu/listes | grep -i -E "^(HTTP|location)"
@@ -152,7 +154,7 @@ Pour le navigateur, une nouvelle adresse = **un nouveau site** : il ne connaît 
 ## 10. Nettoyage (encore plus tard, quand plus personne n'utilise l'ancienne adresse)
 
 - [ ] Supabase › Authentication › URL Configuration › Redirect URLs : retirer `https://kdo.delamare.eu/**`.
-- [ ] Garder la redirection de l'étape 9 aussi longtemps que possible (elle est gratuite). Pour la supprimer un jour : supprimer la règle, puis retirer `kdo.delamare.eu` des *Custom domains* du Worker.
+- [ ] Garder la redirection de l'étape 9 aussi longtemps que possible (elle est gratuite). Pour la supprimer un jour : supprimer la règle, puis retirer `kdo.delamare.eu` des *Custom domains* du Worker (ou supprimer l'entrée DNS `kdo` factice).
 
 ## 11. Développement local (sur chaque ordinateur qui fait tourner l'appli en local)
 
