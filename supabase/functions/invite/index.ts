@@ -25,12 +25,15 @@ function reply(status: number, body: Record<string, unknown>) {
   });
 }
 
-/** Clé admin : ancienne variable, ou nouvelles « secret keys » Supabase. */
+/**
+ * Clé admin : les nouvelles « secret keys » Supabase en priorité. L'ancienne
+ * clé service_role reste fournie même quand elle est désactivée dans le projet
+ * (API Keys › Legacy) : la prendre en premier ferait échouer toutes les requêtes.
+ */
 function serviceKey(): string {
-  const legacy = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY');
-  if (legacy) return legacy;
   const keys = JSON.parse(Deno.env.get('SUPABASE_SECRET_KEYS') ?? '{}');
-  return keys.default ?? Object.values(keys)[0];
+  const secret = keys.default ?? Object.values(keys)[0];
+  return (typeof secret === 'string' && secret) || Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!;
 }
 
 Deno.serve(async (req) => {
@@ -45,7 +48,13 @@ Deno.serve(async (req) => {
   const token = req.headers.get('Authorization')?.replace(/^Bearer\s+/i, '') ?? '';
   const { data: auth } = await admin.auth.getUser(token);
   if (!auth?.user) return reply(401, { code: 'not_authenticated' });
-  const { data: inviter } = await admin.from('person').select('id').eq('user_id', auth.user.id).maybeSingle();
+  const { data: inviter, error: inviterError } = await admin
+    .from('person').select('id').eq('user_id', auth.user.id).maybeSingle();
+  if (inviterError) {
+    // Ne pas confondre une erreur de lecture (clé, droits…) avec « pas membre ».
+    console.error('invite: lecture de la fiche impossible', inviterError);
+    return reply(500, { code: 'lookup_failed', message: inviterError.message });
+  }
   if (!inviter) return reply(403, { code: 'not_member' });
 
   let body: Record<string, unknown>;
