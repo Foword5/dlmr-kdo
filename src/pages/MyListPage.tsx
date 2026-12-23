@@ -92,7 +92,7 @@ export default function MyListPage() {
                 <Stack gap="sm">
                   <Group wrap="nowrap" align="flex-start" gap="xs">
                     <div style={{ flex: 1, minWidth: 0, opacity: item.hidden ? 0.55 : undefined }}>
-                      <ItemSummary item={item} />
+                      <ItemSummary item={item} showLink={false} />
                     </div>
                     {(online || item.hidden) && (
                       <ActionIcon

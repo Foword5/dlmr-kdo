@@ -82,7 +82,7 @@ Le propriétaire ne sait jamais si le cadeau est réservé : le comportement est
 | **« On me l'a offert »** | Disparaît | Disparaît aussi, sans pastille (on considère que c'est lui qui l'a offert) |
 | **« Je n'en veux plus »** | Disparaît | Pastille : « Paul ne le veut plus » → il libère ou garde sa réservation (déjà acheté…) |
 
-Pour une idée (créée par un autre), son auteur la retire de la même façon (« je n'en veux plus » = l'idée n'est plus d'actualité) ; même mécanique de pastille si elle était réservée.
+Une idée (créée par un autre, ou proposition anonyme) se **supprime** directement, sans demander pourquoi : par son auteur, ou par tout le monde sauf le propriétaire pour une proposition. Sa réservation et ses commentaires partent avec elle (le réservant est prévenu sur l'écran de confirmation).
 
 ## 5. Réservations
 
@@ -261,8 +261,8 @@ Notation : `me = my_person_id()`, `owner = item.person_id`.
 
 | Table | SELECT | INSERT | UPDATE | DELETE |
 |---|---|---|---|---|
-| `person` | tout authentifié | tout authentifié, avec `user_id` NULL (personne sans compte) | `display_name` et `avatar`, si `user_id = auth.uid()` ou `user_id IS NULL` | si `user_id IS NULL` et aucun cadeau |
-| `item` | voir ci-dessous | `created_by = me` | (`created_by = me` ou `created_by IS NULL AND owner ≠ me`), cadeau `active` (statut via `remove_item()`) | — (retrait via `remove_item()`, mêmes droits) |
+| `person` | tout authentifié | tout authentifié, avec `user_id` NULL (personne sans compte) | `display_name` et `avatar`, si `user_id = auth.uid()` ou `user_id IS NULL` | si `user_id IS NULL` (cadeaux, réservations et commentaires supprimés avec) |
+| `item` | voir ci-dessous | `created_by = me` | (`created_by = me` ou `created_by IS NULL AND owner ≠ me`), cadeau `active` (statut via `remove_item()`) | idées seulement (`created_by ≠ person_id`), mêmes droits ; souhaits : retrait via `remove_item()` |
 | `reservation` | `owner ≠ me` | `reserved_by = me`, `owner ≠ me`, cadeau `active` | `reserved_by = me` (champ `acknowledged_at`) | `reserved_by = me` |
 | `comment` | `owner ≠ me` | `author_id = me`, `owner ≠ me` | — | `author_id = me` |
 
