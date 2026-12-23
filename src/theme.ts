@@ -133,7 +133,11 @@ const font = "'Inter Variable', system-ui, sans-serif";
 export const theme = createTheme({
   primaryColor: 'prune',
   primaryShade: 6,
-  colors: { prune },
+  colors: {
+    prune,
+    // Gris du mode sombre teintés prune (champs, survols, bordures), au lieu des gris neutres de Mantine.
+    dark: ['#ECE6F1', '#CFC6D8', '#A79FB1', '#7E7489', '#4D4458', '#3A3343', '#2A2431', '#221D29', '#17131C', '#100D14'],
+  },
   black: light.text,
   white: '#FFFFFF',
   fontFamily: font,

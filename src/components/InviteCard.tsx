@@ -1,7 +1,7 @@
 import { useState } from 'react';
-import { Button, Card, Stack, Text, TextInput } from '@mantine/core';
+import { ActionIcon, Card, Group, Stack, Text, TextInput } from '@mantine/core';
 import { notifications } from '@mantine/notifications';
-import { IconMail, IconUserPlus } from '@tabler/icons-react';
+import { IconSend, IconUserPlus } from '@tabler/icons-react';
 import SectionTitle from './SectionTitle';
 import { FunctionsFetchError, FunctionsHttpError } from '@supabase/supabase-js';
 import { supabase } from '../lib/supabase';
@@ -49,24 +49,25 @@ export default function InviteCard() {
   return (
     <Card>
       <form onSubmit={(e) => { e.preventDefault(); void invite(); }}>
-        <Stack gap="md">
+        <Stack gap="sm">
           <SectionTitle icon={IconUserPlus}>Inviter quelqu'un</SectionTitle>
-          <Text c="dimmed" size="sm">
-            Elle recevra un e-mail pour choisir son mot de passe.
-          </Text>
-          <TextInput
-            label="Son adresse e-mail"
-            type="email"
-            inputMode="email"
-            autoComplete="off"
-            placeholder="prenom@exemple.fr"
-            value={email}
-            error={error}
-            onChange={(e) => { setEmail(e.currentTarget.value); setError(null); }}
-          />
-          <Button type="submit" h={48} leftSection={<IconMail size={20} />} loading={busy}>
-            Envoyer l'invitation
-          </Button>
+          <Text c="dimmed" size="sm">Elle recevra un e-mail pour choisir son mot de passe.</Text>
+          <Group gap="xs" wrap="nowrap" align="flex-start">
+            <TextInput
+              style={{ flex: 1 }}
+              aria-label="Son adresse e-mail"
+              type="email"
+              inputMode="email"
+              autoComplete="off"
+              placeholder="Son adresse e-mail"
+              value={email}
+              error={error}
+              onChange={(e) => { setEmail(e.currentTarget.value); setError(null); }}
+            />
+            <ActionIcon type="submit" size={42} radius="md" aria-label="Envoyer l'invitation" title="Envoyer l'invitation" loading={busy}>
+              <IconSend size={20} />
+            </ActionIcon>
+          </Group>
         </Stack>
       </form>
     </Card>

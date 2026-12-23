@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import {
-  Button, Card, Center, Group, SegmentedControl, Stack, Text, ThemeIcon, Title, UnstyledButton,
+  Button, Card, Center, Group, SegmentedControl, SimpleGrid, Stack, Text, ThemeIcon, Title, UnstyledButton,
   useMantineColorScheme, type MantineColorScheme,
 } from '@mantine/core';
 import {
@@ -33,6 +33,7 @@ export default function SettingsPage() {
     <Stack gap="md">
       <Title order={1}>Paramètres</Title>
 
+      <SimpleGrid cols={{ base: 1, md: 2 }} spacing="md" verticalSpacing="md" style={{ alignItems: 'start' }}>
       <Card>
         <Stack gap="md">
           <Group wrap="nowrap">
@@ -73,6 +74,7 @@ export default function SettingsPage() {
 
       {online && <InviteCard />}
 
+      <Stack gap="md">
       {online && (
         <UnstyledButton component={Link} to="/parametres/mot-de-passe">
           <Card>
@@ -93,6 +95,8 @@ export default function SettingsPage() {
       >
         Se déconnecter
       </Button>
+      </Stack>
+      </SimpleGrid>
 
       <PersonDrawer opened={editing} onClose={() => setEditing(false)} person={me} />
     </Stack>

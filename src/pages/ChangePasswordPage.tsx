@@ -31,7 +31,7 @@ export default function ChangePasswordPage() {
   }
 
   return (
-    <Stack gap="md">
+    <Stack gap="md" maw={480}>
       <div>
         <BackLink to="/parametres" label="Paramètres" />
         <Title order={1}>Mot de passe</Title>

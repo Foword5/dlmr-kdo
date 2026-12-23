@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
-import { Button, Drawer, Stack, Text, TextInput } from '@mantine/core';
+import { Button, Stack, Text, TextInput } from '@mantine/core';
+import Sheet from './Sheet';
 import { notifications } from '@mantine/notifications';
 import { supabase } from '../lib/supabase';
 import { errorMessage } from '../lib/gift';
@@ -81,15 +82,7 @@ export default function PersonDrawer({ opened, onClose, person, onDeleted }: Pro
     : isMe ? 'Mon nom, mon image, ma couleur' : `Modifier ${person.display_name}`;
 
   return (
-    <Drawer
-      opened={opened}
-      onClose={onClose}
-      position="bottom"
-      size="auto"
-      title={<Text fw={700} size="lg">{title}</Text>}
-      closeButtonProps={{ 'aria-label': 'Fermer', size: 'lg' }}
-      styles={{ content: { borderTopLeftRadius: 10, borderTopRightRadius: 10 } }}
-    >
+    <Sheet opened={opened} onClose={onClose} title={title}>
       <Stack gap="md" maw={480} mx="auto" pb="md">
         {!person && (
           <Text c="dimmed" size="sm">Pour quelqu'un qui ne se connecte pas.</Text>
@@ -127,6 +120,6 @@ export default function PersonDrawer({ opened, onClose, person, onDeleted }: Pro
           </Button>
         ))}
       </Stack>
-    </Drawer>
+    </Sheet>
   );
 }

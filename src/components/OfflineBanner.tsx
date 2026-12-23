@@ -13,7 +13,7 @@ export default function OfflineBanner() {
       py={10}
       style={{
         position: 'sticky',
-        top: 0,
+        top: 'var(--app-shell-header-offset, 0px)',
         zIndex: 100,
         backgroundColor: colors.warnBg,
         color: colors.warnText,

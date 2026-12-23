@@ -1,0 +1,24 @@
+/* Mise en page ordinateur (≥ 62em = breakpoint « md » de Mantine).
+   Téléphone : une seule colonne. Ordinateur : colonne de gauche fixe
+   (titre, actions, tri…) et contenu à droite. */
+.kdo-columns,
+.kdo-side,
+.kdo-main {
+  display: flex;
+  flex-direction: column;
+  gap: var(--mantine-spacing-md);
+  min-width: 0;
+}
+
+@media (min-width: 62em) {
+  .kdo-columns {
+    display: grid;
+    grid-template-columns: var(--kdo-side-width, 320px) minmax(0, 1fr);
+    column-gap: 40px;
+    align-items: start;
+  }
+  .kdo-side {
+    position: sticky;
+    top: calc(var(--app-shell-header-offset, 0px) + 28px);
+  }
+}

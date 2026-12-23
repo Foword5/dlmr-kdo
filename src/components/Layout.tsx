@@ -6,6 +6,7 @@ import { useMe } from '../auth/SessionProvider';
 import { myReservationsQuery } from '../lib/queries';
 import { prefetchAll } from '../lib/offlineData';
 import { useOnline } from '../lib/useOnline';
+import { useIsDesktop } from '../lib/useIsDesktop';
 import OfflineBanner from './OfflineBanner';
 import { reservationAlert } from '../lib/gift';
 import type { Item, Reservation } from '../lib/types';
@@ -65,6 +66,35 @@ function Tab({ to, label, Icon, active, alert }: {
   );
 }
 
+/** Onglet de la barre du haut (ordinateur) : icône et libellé côte à côte. */
+function TopTab({ to, label, Icon, active, alert }: {
+  to: string; label: string; Icon: TablerIcon; active: boolean; alert?: number;
+}) {
+  return (
+    <UnstyledButton
+      component={Link}
+      to={to}
+      aria-current={active ? 'page' : undefined}
+      px={16}
+      h={40}
+      style={{
+        display: 'flex',
+        alignItems: 'center',
+        gap: 8,
+        borderRadius: 20,
+        color: active ? colors.primary : colors.muted,
+        backgroundColor: active ? colors.soft : 'transparent',
+        fontWeight: active ? 700 : 500,
+      }}
+    >
+      <Indicator disabled={!alert} label={alert} color={colors.badge} size={16} offset={2}>
+        <Icon size={20} stroke={active ? 2 : 1.6} />
+      </Indicator>
+      <Text inherit size="sm">{label}</Text>
+    </UnstyledButton>
+  );
+}
+
 export default function Layout() {
   const me = useMe();
   const { pathname } = useLocation();
@@ -88,32 +118,45 @@ export default function Layout() {
   const alertCount = myReservations.filter((r) => r.item && reservationAlert(r.item, r)).length;
   const onOthers = pathname.startsWith('/listes') || pathname.startsWith('/cadeau');
 
+  const desktop = useIsDesktop();
+  const tabs = [
+    { to: '/', label: 'Ma liste', Icon: IconGift, active: pathname === '/' },
+    { to: '/listes', label: 'Les autres', Icon: IconUsers, active: onOthers, alert: alertCount },
+    { to: '/parametres', label: 'Paramètres', Icon: IconSettings, active: pathname.startsWith('/parametres') },
+  ];
+
   return (
-    <AppShell footer={{ height: 'calc(60px + env(safe-area-inset-bottom, 0px))' }} padding={0}>
-      <AppShell.Main style={{ paddingTop: 'env(safe-area-inset-top, 0px)' }}>
+    <AppShell
+      header={{ height: 64, collapsed: !desktop }}
+      footer={{ height: 'calc(60px + env(safe-area-inset-bottom, 0px))', collapsed: desktop }}
+      padding={0}
+    >
+      {desktop && (
+        <AppShell.Header style={{ backgroundColor: colors.surface, borderColor: colors.border }}>
+          <Group h="100%" maw={1200} mx="auto" px={32} justify="space-between" wrap="nowrap">
+            <UnstyledButton component={Link} to="/" style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
+              <img src="/favicon.svg" alt="" width={28} height={28} />
+              <Text fw={800} size="lg">Liste de cadeaux</Text>
+            </UnstyledButton>
+            <Group gap={6} wrap="nowrap" component="nav" aria-label="Navigation">
+              {tabs.map((t) => <TopTab key={t.to} {...t} />)}
+            </Group>
+          </Group>
+        </AppShell.Header>
+      )}
+      <AppShell.Main style={{ paddingTop: desktop ? undefined : 'env(safe-area-inset-top, 0px)' }}>
         {!online && <OfflineBanner />}
-        <Box maw={480} mx="auto" px={20} py={20}>
+        <Box maw={{ base: 480, md: 1200 }} mx="auto" px={{ base: 20, md: 32 }} py={{ base: 20, md: 28 }}>
           <Outlet context={{ myReservations, refreshReservations } satisfies LayoutContext} />
         </Box>
       </AppShell.Main>
-      <AppShell.Footer style={{ backgroundColor: colors.surface, borderColor: colors.border, paddingBottom: 'env(safe-area-inset-bottom, 0px)' }}>
-        <Group h={60} gap={0} maw={480} mx="auto" wrap="nowrap">
-          <Tab to="/" label="Ma liste" Icon={IconGift} active={pathname === '/'} />
-          <Tab
-            to="/listes"
-            label="Les autres"
-            Icon={IconUsers}
-            active={onOthers}
-            alert={alertCount}
-          />
-          <Tab
-            to="/parametres"
-            label="Paramètres"
-            Icon={IconSettings}
-            active={pathname.startsWith('/parametres')}
-          />
-        </Group>
-      </AppShell.Footer>
+      {!desktop && (
+        <AppShell.Footer style={{ backgroundColor: colors.surface, borderColor: colors.border, paddingBottom: 'env(safe-area-inset-bottom, 0px)' }}>
+          <Group h={60} gap={0} maw={480} mx="auto" wrap="nowrap" component="nav" aria-label="Navigation">
+            {tabs.map((t) => <Tab key={t.to} {...t} />)}
+          </Group>
+        </AppShell.Footer>
+      )}
     </AppShell>
   );
 }
