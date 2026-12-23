@@ -5,13 +5,14 @@ import {
   useMantineColorScheme, type MantineColorScheme,
 } from '@mantine/core';
 import {
-  IconChevronRight, IconDeviceMobile, IconLock, IconLogout, IconMoon, IconPalette, IconPencil, IconSun,
-} from '@tabler/icons-react';
+  IconChevronRight, IconDeviceMobile, IconLock, IconLogout, IconMoon, IconPalette, IconPencil, IconSun } from '@tabler/icons-react';
 import { useMe, useSession } from '../auth/SessionProvider';
 import { supabase } from '../lib/supabase';
 import PersonAvatar from '../components/PersonAvatar';
 import PersonDrawer from '../components/PersonDrawer';
 import InviteCard from '../components/InviteCard';
+import InstallSheet from '../components/InstallSheet';
+import { isInstalled } from '../lib/install';
 import SectionTitle from '../components/SectionTitle';
 import { useOnline } from '../lib/useOnline';
 import { colors } from '../theme';
@@ -28,6 +29,9 @@ export default function SettingsPage() {
   const { session } = useSession();
   const [editing, setEditing] = useState(false);
   const { colorScheme, setColorScheme } = useMantineColorScheme();
+  const [installing, setInstalling] = useState(false);
+  // Déjà ouverte depuis l'écran d'accueil : pas besoin du tutoriel.
+  const installed = isInstalled();
 
   return (
     <Stack gap="md">
@@ -75,6 +79,18 @@ export default function SettingsPage() {
       {online && <InviteCard />}
 
       <Stack gap="md">
+      {!installed && (
+        <UnstyledButton onClick={() => setInstalling(true)}>
+          <Card>
+            <Group wrap="nowrap">
+              <ThemeIcon variant="light" size={36} radius="md"><IconDeviceMobile size={20} /></ThemeIcon>
+              <Text fw={600} style={{ flex: 1 }}>Installer l'appli</Text>
+              <IconChevronRight size={22} style={{ color: colors.muted }} />
+            </Group>
+          </Card>
+        </UnstyledButton>
+      )}
+
       {online && (
         <UnstyledButton component={Link} to="/parametres/mot-de-passe">
           <Card>
@@ -101,6 +117,7 @@ export default function SettingsPage() {
       </SimpleGrid>
 
       <PersonDrawer opened={editing} onClose={() => setEditing(false)} person={me} />
+      <InstallSheet opened={installing} onClose={() => setInstalling(false)} />
     </Stack>
   );
 }
