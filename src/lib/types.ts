@@ -15,7 +15,8 @@ export interface Person {
 export interface Item {
   id: string;
   person_id: string;
-  created_by: string;
+  /** Auteur ; NULL = proposition anonyme (ex. idée importée). */
+  created_by: string | null;
   title: string;
   category: string | null;
   description: string | null;

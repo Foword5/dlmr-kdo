@@ -3,7 +3,7 @@ import { Link, Navigate, useNavigate, useParams } from 'react-router-dom';
 import { ActionIcon, Alert, Badge, Button, Card, Center, Group, Loader, SegmentedControl, Stack, Text, Title, UnstyledButton } from '@mantine/core';
 import { IconBulb, IconChevronDown, IconChevronRight, IconChevronUp, IconMessage, IconPencil } from '@tabler/icons-react';
 import { useMe, useSession } from '../auth/SessionProvider';
-import { groupByCategory, groupByPriority, reservationAlert } from '../lib/gift';
+import { groupByCategory, groupByPriority, ideaLabel, reservationAlert } from '../lib/gift';
 import { useListSort, type ListSort } from '../lib/useListSort';
 import { useList, type ListItem } from '../lib/useList';
 import BackLink from '../components/BackLink';
@@ -87,7 +87,7 @@ export default function PersonListPage() {
                     <ItemSummary item={item} showCategory={sort === 'envie'} />
                     {isIdea && (
                       <Text size="sm" c="dimmed">
-                        💡 Idée de {item.created_by === me.id ? 'toi' : peopleById.get(item.created_by)?.display_name ?? 'quelqu’un'}
+                        💡 {ideaLabel(item, me.id, (id) => peopleById.get(id)?.display_name)}
                       </Text>
                     )}
                     <Group gap="md">
