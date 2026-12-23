@@ -6,6 +6,7 @@ import { Notifications } from '@mantine/notifications';
 import '@fontsource-variable/inter';
 import '@mantine/core/styles.css';
 import '@mantine/notifications/styles.css';
+import './layout.css';
 import { theme, cssVariablesResolver } from './theme';
 import { SessionProvider } from './auth/SessionProvider';
 import App from './App';

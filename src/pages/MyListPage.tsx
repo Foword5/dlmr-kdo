@@ -1,5 +1,6 @@
 import { useRef, useState } from 'react';
-import { ActionIcon, Alert, Anchor, Button, Card, Center, Group, Loader, Stack, Text, TextInput, Title } from '@mantine/core';
+import { ActionIcon, Alert, Anchor, Button, Card, Center, Group, Loader, SimpleGrid, Stack, Text, TextInput, Title } from '@mantine/core';
+import PageColumns from '../components/PageColumns';
 import { notifications } from '@mantine/notifications';
 import { IconEye, IconEyeOff, IconPlus } from '@tabler/icons-react';
 import { supabase } from '../lib/supabase';
@@ -55,7 +56,7 @@ export default function MyListPage() {
   }
 
   return (
-    <Stack gap="md" style={accent(me.color)}>
+    <PageColumns style={accent(me.color)} side={<>
       <Title order={1}>Ma liste</Title>
 
       {online && (
@@ -77,7 +78,7 @@ export default function MyListPage() {
           </Group>
         </form>
       )}
-
+    </>}>
       {error && <Alert color="red">{error}</Alert>}
       {loading ? (
         <Center py="xl"><Loader /></Center>
@@ -87,9 +88,10 @@ export default function MyListPage() {
         groupByCategory(active).map(([category, group]) => (
           <Stack key={category ?? ''} gap="sm">
             <Text fw={700} c="dimmed" size="sm" tt="uppercase">{category ?? 'Sans catégorie'}</Text>
+            <SimpleGrid cols={{ base: 1, md: 2 }} spacing="md">
             {group.map((item) => (
-              <Card key={item.id} style={item.hidden ? { borderStyle: 'dashed' } : undefined}>
-                <Stack gap="sm">
+              <Card key={item.id} style={{ height: '100%', ...(item.hidden ? { borderStyle: 'dashed' } : {}) }}>
+                <Stack gap="sm" h="100%">
                   <Group wrap="nowrap" align="flex-start" gap="xs">
                     <div style={{ flex: 1, minWidth: 0, opacity: item.hidden ? 0.55 : undefined }}>
                       <ItemSummary item={item} />
@@ -119,7 +121,7 @@ export default function MyListPage() {
                     </Anchor>
                   )}
                   {online && (
-                    <Group grow gap="sm">
+                    <Group grow gap="sm" mt="auto">
                       <Button variant="light" h={44} onClick={() => openDrawer(item)}>Modifier</Button>
                       <Button variant="default" h={44} onClick={() => setRemoving(item)}>Retirer</Button>
                     </Group>
@@ -127,6 +129,7 @@ export default function MyListPage() {
                 </Stack>
               </Card>
             ))}
+            </SimpleGrid>
           </Stack>
         ))
       )}
@@ -142,6 +145,6 @@ export default function MyListPage() {
         heading="Modifier le souhait"
       />
       <RemoveDrawer item={removing} onClose={() => setRemoving(null)} onRemoved={refresh} ownWish />
-    </Stack>
+    </PageColumns>
   );
 }

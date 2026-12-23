@@ -1,5 +1,6 @@
 import { useState } from 'react';
-import { Button, Drawer, Stack, Text } from '@mantine/core';
+import { Button, Stack, Text } from '@mantine/core';
+import Sheet from './Sheet';
 import { notifications } from '@mantine/notifications';
 import { supabase } from '../lib/supabase';
 import { errorMessage } from '../lib/gift';
@@ -32,15 +33,7 @@ export default function RemoveDrawer({ item, onClose, onRemoved, ownWish, ownerN
   }
 
   return (
-    <Drawer
-      opened={!!item}
-      onClose={onClose}
-      position="bottom"
-      size="auto"
-      title={<Text fw={700} size="lg">Retirer « {item?.title} »</Text>}
-      closeButtonProps={{ 'aria-label': 'Fermer', size: 'lg' }}
-      styles={{ content: { borderTopLeftRadius: 10, borderTopRightRadius: 10 } }}
-    >
+    <Sheet opened={!!item} onClose={onClose} title={<>Retirer « {item?.title} »</>}>
       <Stack gap="sm" maw={480} mx="auto" pb="md">
         <Text c="dimmed">Pourquoi le retirer ?</Text>
         <Button h={52} fullWidth loading={busy === 'received'} onClick={() => remove('received')}>
@@ -53,6 +46,6 @@ export default function RemoveDrawer({ item, onClose, onRemoved, ownWish, ownerN
           Annuler
         </Button>
       </Stack>
-    </Drawer>
+    </Sheet>
   );
 }
