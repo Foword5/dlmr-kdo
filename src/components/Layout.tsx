@@ -89,15 +89,15 @@ export default function Layout() {
   const onOthers = pathname.startsWith('/listes') || pathname.startsWith('/cadeau');
 
   return (
-    <AppShell footer={{ height: 60 }} padding={0}>
-      <AppShell.Main>
+    <AppShell footer={{ height: 'calc(60px + env(safe-area-inset-bottom, 0px))' }} padding={0}>
+      <AppShell.Main style={{ paddingTop: 'env(safe-area-inset-top, 0px)' }}>
         {!online && <OfflineBanner />}
         <Box maw={480} mx="auto" px={20} py={20}>
           <Outlet context={{ myReservations, refreshReservations } satisfies LayoutContext} />
         </Box>
       </AppShell.Main>
-      <AppShell.Footer style={{ backgroundColor: colors.surface, borderColor: colors.border }}>
-        <Group h="100%" gap={0} maw={480} mx="auto" wrap="nowrap">
+      <AppShell.Footer style={{ backgroundColor: colors.surface, borderColor: colors.border, paddingBottom: 'env(safe-area-inset-bottom, 0px)' }}>
+        <Group h={60} gap={0} maw={480} mx="auto" wrap="nowrap">
           <Tab to="/" label="Ma liste" Icon={IconGift} active={pathname === '/'} />
           <Tab
             to="/listes"

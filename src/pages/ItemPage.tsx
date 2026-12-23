@@ -15,6 +15,7 @@ import RemoveDrawer from '../components/RemoveDrawer';
 import WarnAlert from '../components/WarnAlert';
 import { useMyReservations } from '../components/Layout';
 import { useOnline } from '../lib/useOnline';
+import { useAccent } from '../lib/useAccent';
 import { colors } from '../theme';
 
 const dateFmt = new Intl.DateTimeFormat('fr-FR', { day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit' });
@@ -22,6 +23,7 @@ const dateFmt = new Intl.DateTimeFormat('fr-FR', { day: 'numeric', month: 'long'
 export default function ItemPage() {
   const me = useMe();
   const online = useOnline();
+  const accent = useAccent();
   const { itemId } = useParams();
   const { peopleById } = useSession();
   const { refreshReservations } = useMyReservations();
@@ -106,8 +108,10 @@ export default function ItemPage() {
     await load();
   }
 
+  const reserver = r ? peopleById.get(r.reserved_by) : undefined;
+
   return (
-    <Stack gap="md">
+    <Stack gap="md" style={accent(owner?.color)}>
       <div>
         <BackLink to={isMine ? '/' : `/listes/${item.person_id}`} label={isMine ? 'Ma liste' : ownerName} />
         <Stack gap={6}>
@@ -182,16 +186,19 @@ export default function ItemPage() {
             <Button fullWidth h={52} loading={busy} onClick={reserve}>Je le réserve</Button>
           )}
           {active && r && reservedByMe && (
-            <Card style={{ background: colors.soft, borderColor: colors.soft }}>
+            <Card style={{ ...accent(me.color), background: colors.soft, borderColor: colors.soft }}>
               <Stack gap="sm">
                 <Text fw={700} c={colors.softText}>Tu l'as réservé ✓</Text>
+                {item.hidden && (
+                  <Text size="sm" c={colors.softText}>{ownerName} a caché ce cadeau de sa liste : les autres ne le voient plus.</Text>
+                )}
                 {online && <Button variant="default" h={44} loading={busy} onClick={release}>Annuler ma réservation</Button>}
               </Stack>
             </Card>
           )}
           {active && r && !reservedByMe && (
-            <Card>
-              <Text fw={600}>Réservé par {peopleById.get(r.reserved_by)?.display_name ?? 'quelqu’un'}</Text>
+            <Card style={{ ...accent(reserver?.color), background: colors.soft, borderColor: colors.soft }}>
+              <Text fw={700} c={colors.softText}>Réservé par {reserver?.display_name ?? 'quelqu’un'}</Text>
             </Card>
           )}
 

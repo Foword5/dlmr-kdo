@@ -5,7 +5,7 @@ import { supabase } from './supabase';
 // pour que la copie gardée par le service worker serve aux écrans.
 
 export const peopleQuery = () =>
-  supabase.from('person').select('id, display_name, avatar, user_id').order('display_name');
+  supabase.from('person').select('id, display_name, avatar, color, user_id').order('display_name');
 
 /** Cadeaux visibles sur la liste d'une personne (la RLS fait le tri). */
 export const listQuery = (personId: string) =>

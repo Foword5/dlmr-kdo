@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Button, Card, Group, PasswordInput, Stack, Text, Title } from '@mantine/core';
+import { Button, Card, Group, PasswordInput, SegmentedControl, Stack, Text, Title, useMantineColorScheme, type MantineColorScheme } from '@mantine/core';
 import { useForm } from '@mantine/form';
 import { notifications } from '@mantine/notifications';
 import { IconLogout, IconPencil } from '@tabler/icons-react';
@@ -16,6 +16,7 @@ export default function SettingsPage() {
   const online = useOnline();
   const { session } = useSession();
   const [editing, setEditing] = useState(false);
+  const { colorScheme, setColorScheme } = useMantineColorScheme();
   const [busy, setBusy] = useState(false);
   const form = useForm({
     initialValues: { password: '', confirm: '' },
@@ -49,7 +50,7 @@ export default function SettingsPage() {
           </Group>
           {online && (
             <Button variant="light" h={48} leftSection={<IconPencil size={20} />} onClick={() => setEditing(true)}>
-              Changer mon nom ou image
+              Nom, image et couleur
             </Button>
           )}
         </Stack>
@@ -65,6 +66,24 @@ export default function SettingsPage() {
           </Stack>
         </form>
       </Card>}
+
+      <Card>
+        <Stack gap="sm">
+          <Title order={2}>Apparence</Title>
+          <SegmentedControl
+            fullWidth
+            size="md"
+            value={colorScheme}
+            onChange={(v) => setColorScheme(v as MantineColorScheme)}
+            data={[
+              { value: 'light', label: 'Clair' },
+              { value: 'dark', label: 'Sombre' },
+              { value: 'auto', label: 'Auto' },
+            ]}
+          />
+          <Text c="dimmed" size="sm">« Auto » suit le réglage du téléphone.</Text>
+        </Stack>
+      </Card>
 
       {online && <InviteCard />}
 

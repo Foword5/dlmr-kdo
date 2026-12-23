@@ -10,11 +10,13 @@ import PersonAvatar from '../components/PersonAvatar';
 import PersonDrawer from '../components/PersonDrawer';
 import WarnAlert from '../components/WarnAlert';
 import { useOnline } from '../lib/useOnline';
+import { useAccent } from '../lib/useAccent';
 import { colors } from '../theme';
 
 export default function OthersPage() {
   const me = useMe();
   const online = useOnline();
+  const accent = useAccent();
   const { people, peopleById } = useSession();
   const { myReservations } = useMyReservations();
   const [counts, setCounts] = useState<Map<string, { total: number; free: number }>>(new Map());
@@ -71,7 +73,7 @@ export default function OthersPage() {
         const a = alertsByPerson.get(p.id) ?? 0;
         return (
           <UnstyledButton key={p.id} component={Link} to={`/listes/${p.id}`}>
-            <Card style={{ minHeight: 72 }}>
+            <Card style={{ ...accent(p.color), minHeight: 72, borderLeft: '5px solid var(--kdo-accent)' }}>
               <Group wrap="nowrap">
                 <PersonAvatar person={p} size={48} />
                 <Stack gap={0} style={{ flex: 1 }}>
@@ -83,7 +85,7 @@ export default function OthersPage() {
                   </Text>
                 </Stack>
                 {a > 0 && <Badge color={colors.badge} radius="xl">{a}</Badge>}
-                <IconChevronRight size={22} color={colors.muted} />
+                <IconChevronRight size={22} style={{ color: colors.muted }} />
               </Group>
             </Card>
           </UnstyledButton>

@@ -31,6 +31,11 @@ Chaque membre de la famille a **une liste de Noël permanente** (pas de date de 
   - dans les deux cas, l'invité reçoit un e-mail, choisit son mot de passe puis passe par « Qui êtes-vous ? » : il choisit sa fiche s'il en a déjà une (ex. Mamie : les idées déjà proposées lui restent cachées) ou crée la sienne.
 - Créer une liste (« Créer une liste ») ne crée qu'une **personne sans compte**, jamais d'invitation.
 
+### Couleur de la liste
+
+- Chacun choisit une **couleur** pour sa liste (`person.color`, 10 couleurs ; vide = prune), au même endroit que son nom et son image, et modifiable par les mêmes personnes.
+- Elle colore sa liste et ses fiches cadeau quand les autres les consultent, sa carte dans « Les autres », ses initiales, et l'info **« Réservé par X »** (dans la couleur de X).
+
 ### Image de la personne
 
 - Chaque personne peut avoir une **image** (avatar), **optionnelle** : sans image, l'appli affiche ses initiales.
@@ -59,7 +64,10 @@ Une fois rattachée, la personne ne voit plus que ce qu'elle a ajouté elle-mêm
 | Catégorie | non | Texte libre. Suggestions = catégories **visibles** déjà utilisées sur cette liste. |
 | Description | non | |
 | Lien | non | URL |
-| Priorité (« envie », saisie en 1 à 3 cœurs ; **souhaits seulement**, jamais sur une idée) | non | 1 = « J'en rêve » (3 cœurs), 2 = « J'aimerais bien » (2), 3 = « Si vous êtes à court d'idées » (1) |
+| Priorité (« envie », saisie en 1 à 3 cœurs ; **souhaits seulement**, jamais sur une idée) | non | 1 = 3 cœurs, 2 = 2 cœurs, 3 = 1 cœur. Affichée **en cœurs seulement** (le libellé « J'en rêve »… reste pour les lecteurs d'écran). |
+
+- **Ajout rapide** sur sa liste : un champ texte, Entrée → le souhait est créé avec son seul titre ; le reste se complète avec « Modifier ».
+- **Cacher un souhait** (« Cacher » / « Afficher » sur sa liste) : il reste sur sa liste, en pointillés, mais disparaît pour les autres et ne peut plus être réservé — **garanti par la RLS** (`item.hidden`). Celui qui l'avait déjà réservé le voit encore (avec la mention « X a caché ce cadeau »). Cacher/afficher ne déclenche pas l'alerte « modifié ».
 
 - Un cadeau n'est modifiable que par **celui qui l'a créé**.
 - Une catégorie n'est pas une entité séparée : elle vit sur le cadeau, donc **elle hérite de sa visibilité**. Une catégorie inventée par Marie sur une idée pour Paul n'apparaît jamais chez Paul.

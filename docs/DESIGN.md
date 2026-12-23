@@ -38,7 +38,11 @@ On garde les styles dans le thème Mantine (`createTheme`) plutôt qu'en CSS ép
 | `warnBg` / `warnText` / `warnBorder` | `#FDF0DC` / `#7A4208` / `#EBC386` | Alertes « modifié depuis ta réservation », « Paul n'en veut plus » |
 | `overlay` | `rgba(35,27,42,.5)` | Voile derrière les panneaux du bas |
 
-Niveau d'envie en **cœurs** (`heart` `#D6336C`, vides `heartEmpty` `#D9CFE0`) suivis du libellé : ♥♥♥ « J'en rêve », ♥♥♡ « J'aimerais bien », ♥♡♡ « Si vous êtes à court d'idées ».
+Niveau d'envie en **cœurs seulement**, sans texte (`heart` `#D6336C`, vides `heartEmpty` `#D9CFE0`) : ♥♥♥ / ♥♥♡ / ♥♡♡.
+
+**Mode sombre** : Paramètres › Apparence (Clair / Sombre / Auto, Auto = réglage du téléphone ; mémorisé sur l'appareil). Valeurs sombres dans `src/theme.ts` (`dark`). Les composants n'utilisent jamais de couleur en dur : uniquement l'objet `colors`, qui renvoie des variables CSS.
+
+**Couleur de liste** : `LIST_COLORS` dans `src/theme.ts` (prune, mauve, rose, rouge, orange, vert, émeraude, turquoise, bleu, indigo). `useAccent()(couleur)` renvoie un style à poser sur un conteneur : il redéfinit les variables (`--kdo-accent`, `--kdo-soft`…, et celles de Mantine) pour tout ce qu'il contient. Pour les icônes, passer la couleur par `style={{ color }}` (pas l'attribut `color`).
 
 Tous les couples texte/fond visent un contraste ≥ 4,5:1 (WCAG AA).
 
