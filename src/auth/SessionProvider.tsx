@@ -9,7 +9,7 @@ import type { Person } from '../lib/types';
 interface SessionContextValue {
   loading: boolean;
   session: Session | null;
-  /** Fiche de l'utilisateur connecté, null tant qu'il n'est pas rattaché. */
+  /** Fiche de l'utilisateur connecté, null tant qu'iel n'est pas rattaché. */
   me: Person | null;
   people: Person[];
   peopleById: Map<string, Person>;
