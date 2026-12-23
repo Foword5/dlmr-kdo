@@ -68,7 +68,6 @@ export default function SettingsPage() {
               ),
             }))}
           />
-          <Text c="dimmed" size="sm">« Auto » suit le réglage du téléphone.</Text>
         </Stack>
       </Card>
 

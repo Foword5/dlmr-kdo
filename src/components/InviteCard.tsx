@@ -52,8 +52,7 @@ export default function InviteCard() {
         <Stack gap="md">
           <SectionTitle icon={IconUserPlus}>Inviter quelqu'un</SectionTitle>
           <Text c="dimmed" size="sm">
-            La personne recevra un e-mail pour choisir son mot de passe. À sa première connexion,
-            elle choisira sa liste (si elle en a déjà une) ou créera la sienne.
+            Elle recevra un e-mail pour choisir son mot de passe.
           </Text>
           <TextInput
             label="Son adresse e-mail"

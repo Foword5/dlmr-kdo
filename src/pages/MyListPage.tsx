@@ -56,13 +56,7 @@ export default function MyListPage() {
 
   return (
     <Stack gap="md" style={accent(me.color)}>
-      <Stack gap={4}>
-        <Title order={1}>Ma liste</Title>
-        <Text c="dimmed" size="sm">
-          Tout le monde voit ta liste, sauf ce que tu caches. Toi, tu ne verras jamais qui a réservé quoi,
-          ni les idées des autres.
-        </Text>
-      </Stack>
+      <Title order={1}>Ma liste</Title>
 
       {online && (
         <form onSubmit={quickAdd}>
@@ -81,7 +75,6 @@ export default function MyListPage() {
               <IconPlus size={26} />
             </ActionIcon>
           </Group>
-          <Text c="dimmed" size="xs" mt={6}>Lien, envie, catégorie… : touche « Modifier » sur le souhait.</Text>
         </form>
       )}
 
@@ -89,7 +82,7 @@ export default function MyListPage() {
       {loading ? (
         <Center py="xl"><Loader /></Center>
       ) : active.length === 0 ? (
-        <Card><Text c="dimmed" ta="center">Ta liste est vide pour l'instant. Ajoute ton premier souhait !</Text></Card>
+        <Card><Text c="dimmed" ta="center">Ta liste est vide.</Text></Card>
       ) : (
         groupByCategory(active).map(([category, group]) => (
           <Stack key={category ?? ''} gap="sm">

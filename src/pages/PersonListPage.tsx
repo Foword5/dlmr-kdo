@@ -22,7 +22,7 @@ function ReservationLine({ item, meId }: { item: ListItem; meId: string }) {
   if (item.status === 'unwanted') {
     return <Badge color={colors.badge} tt="none" radius="xs">N'en veut plus — tu l'avais réservé</Badge>;
   }
-  if (!r) return <Text size="sm" c="dimmed">Pas encore réservé</Text>;
+  if (!r) return null;
   return (
     <ReservedByTag personId={r.reserved_by} meId={meId}>
       {r.reserved_by === meId && reservationAlert(item, r) && <Text span c={colors.badge} fw={700}> · modifié depuis</Text>}
@@ -135,10 +135,6 @@ export default function PersonListPage() {
         </Group>
       </div>
 
-      <Text size="sm" px={12} py={10} style={{ background: colors.soft, color: colors.softText, borderRadius: 6 }}>
-        {person.display_name} ne voit ni les réservations, ni les idées des autres, ni les commentaires.
-      </Text>
-
       {online && (
         <Button leftSection={<IconBulb size={20} />} fullWidth h={52} onClick={() => setAdding(true)}>
           Proposer une idée
@@ -165,7 +161,7 @@ export default function PersonListPage() {
       {loading ? (
         <Center py="xl"><Loader /></Center>
       ) : items.length === 0 ? (
-        <Card><Text c="dimmed" ta="center">Rien sur cette liste pour l'instant.</Text></Card>
+        <Card><Text c="dimmed" ta="center">Liste vide.</Text></Card>
       ) : (
         <>
           {available.length === 0 && (

@@ -40,8 +40,7 @@ export default function ChangePasswordPage() {
         <Card>
           <form onSubmit={form.onSubmit(changePassword)}>
             <Stack gap="md">
-              <Text c="dimmed" size="sm">Au moins 8 caractères. Tu resteras connecté sur ce téléphone.</Text>
-              <PasswordInput label="Nouveau mot de passe" autoComplete="new-password" {...form.getInputProps('password')} />
+              <PasswordInput label="Nouveau mot de passe" description="Au moins 8 caractères" autoComplete="new-password" {...form.getInputProps('password')} />
               <PasswordInput label="Le même, encore une fois" autoComplete="new-password" {...form.getInputProps('confirm')} />
               <Button type="submit" h={52} leftSection={<IconLock size={20} />} loading={busy}>
                 Changer mon mot de passe
@@ -50,7 +49,7 @@ export default function ChangePasswordPage() {
           </form>
         </Card>
       ) : (
-        <Card><Text c="dimmed" ta="center">Il faut être connecté à Internet pour changer de mot de passe.</Text></Card>
+        <Card><Text c="dimmed" ta="center">Pas de connexion.</Text></Card>
       )}
     </Stack>
   );

@@ -45,12 +45,7 @@ export default function OthersPage() {
 
   return (
     <Stack gap="md">
-      <Stack gap={4}>
-        <Title order={1}>Les autres</Title>
-        <Text c="dimmed" size="sm">
-          Réserve un cadeau ou propose une idée : la personne concernée n'en saura rien.
-        </Text>
-      </Stack>
+      <Title order={1}>Les autres</Title>
 
       {alerts.map(({ r, kind }) => {
         const owner = peopleById.get(r.item!.person_id)?.display_name ?? 'La personne';

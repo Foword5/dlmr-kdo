@@ -1,4 +1,4 @@
-import { Group, Stack, Text } from '@mantine/core';
+import { Group, Text } from '@mantine/core';
 import { IconCloudOff } from '@tabler/icons-react';
 import { colors } from '../theme';
 
@@ -21,10 +21,7 @@ export default function OfflineBanner() {
       }}
     >
       <IconCloudOff size={22} style={{ flexShrink: 0 }} />
-      <Stack gap={0}>
-        <Text fw={700} size="sm" inherit>Hors connexion</Text>
-        <Text size="xs" inherit>Consultation seulement, listes de ta dernière visite.</Text>
-      </Stack>
+      <Text fw={700} size="sm" inherit>Hors connexion</Text>
     </Group>
   );
 }

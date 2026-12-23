@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Group, Stack, Text, UnstyledButton } from '@mantine/core';
+import { Group, Stack, UnstyledButton } from '@mantine/core';
 import { IconHeart, IconHeartFilled } from '@tabler/icons-react';
 import { heartsToPriority, PRIORITIES } from '../lib/gift';
 import type { Priority } from '../lib/types';
@@ -46,9 +46,6 @@ export default function HeartRating({ value, onChange }: Props) {
           );
         })}
       </Group>
-      {current > 0 && (
-        <Text size="xs" c="dimmed">Touche le même cœur pour effacer</Text>
-      )}
     </Stack>
   );
 }

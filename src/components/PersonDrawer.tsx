@@ -92,11 +92,7 @@ export default function PersonDrawer({ opened, onClose, person, onDeleted }: Pro
     >
       <Stack gap="md" maw={480} mx="auto" pb="md">
         {!person && (
-          <Text c="dimmed" size="sm">
-            Une liste sans compte : tout le monde pourra y proposer des idées. Si la personne veut
-            se connecter un jour, invite-la depuis les Paramètres : à sa première connexion, elle
-            choisira cette liste.
-          </Text>
+          <Text c="dimmed" size="sm">Pour quelqu'un qui ne se connecte pas.</Text>
         )}
         <TextInput
           label="Prénom"
@@ -111,10 +107,6 @@ export default function PersonDrawer({ opened, onClose, person, onDeleted }: Pro
         </Stack>
         <Stack gap={6}>
           <Text fw={500}>Couleur de la liste</Text>
-          <Text c="dimmed" size="sm">
-            {isMe ? 'Les autres verront ta liste' : 'La liste sera affichée'} dans cette couleur, ainsi que les cadeaux
-            {isMe ? ' que tu réserves' : ' réservés par cette personne'}.
-          </Text>
           <ColorPicker value={color} onChange={setColor} />
         </Stack>
         <Button h={52} fullWidth loading={busy === 'save'} onClick={save}>

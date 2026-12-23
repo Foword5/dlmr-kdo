@@ -38,7 +38,7 @@ export default function WhoAreYouPage() {
   const selectedPerson = free.find((p) => p.id === selected);
 
   return (
-    <AuthCard title="Qui es-tu ?" subtitle="Choisis ton nom dans la liste. Tu ne le feras qu'une fois.">
+    <AuthCard title="Qui es-tu ?" subtitle="Choisis ton nom.">
       {newName === null ? (
         <Stack gap="sm">
           {free.map((p) => {
