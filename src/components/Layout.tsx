@@ -142,7 +142,7 @@ export default function Layout() {
           <Group h="100%" maw={1200} mx="auto" px={32} justify="space-between" wrap="nowrap">
             <UnstyledButton component={Link} to="/" style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
               <img src="/favicon.svg" alt="" width={28} height={28} />
-              <Text fw={800} size="lg">Liste de cadeaux</Text>
+              <Text fw={800} size="lg">Mère Noël</Text>
             </UnstyledButton>
             <Group gap={6} wrap="nowrap" component="nav" aria-label="Navigation">
               {tabs.map((t) => <TopTab key={t.to} {...t} />)}

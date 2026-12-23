@@ -1,8 +1,8 @@
-# Liste de cadeaux (famille Delamare)
+# Mère Noël (famille Delamare)
 
 Petite appli web familiale pour gérer des listes de Noël : chacun a sa liste, la famille réserve des cadeaux, propose des idées et commente, sans que la personne concernée ne le voie.
 
-Vite + React + TypeScript + Mantine, Supabase (Postgres + Auth), hébergée sur Cloudflare Workers (assets statiques) : https://kdo.delamare.eu
+Vite + React + TypeScript + Mantine, Supabase (Postgres + Auth), hébergée sur Cloudflare Workers (assets statiques) : https://mere-noel.delamare.eu
 
 ## Lancer en local
 

@@ -48,7 +48,7 @@ export default function LoginPage() {
 
   return (
     <AuthCard
-      title="Liste de cadeaux"
+      title="Mère Noël"
       subtitle={mode === 'login' ? undefined : 'On t’envoie un lien pour choisir un nouveau mot de passe.'}
     >
       <form onSubmit={form.onSubmit(submit)}>

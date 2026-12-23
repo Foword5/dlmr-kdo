@@ -1,6 +1,6 @@
 {
-  "name": "Liste de cadeaux",
-  "short_name": "Cadeaux",
+  "name": "Mère Noël",
+  "short_name": "Mère Noël",
   "description": "Les listes de cadeaux : réserver, proposer des idées, sans que la personne le sache.",
   "lang": "fr",
   "start_url": "/",

@@ -1,18 +1,55 @@
-<div style="font-family: Inter, Arial, sans-serif; max-width: 480px; margin: 0 auto; color: #2B2233;">
-  <h1 style="color: #6A3F86; font-size: 24px;">Bonjour {{ .Data.display_name }} 🎁</h1>
-  <p style="font-size: 16px; line-height: 1.5;">
-    Tu es invité(e) sur <strong>Liste de cadeaux</strong> : chacun y note les cadeaux qui lui feraient plaisir,
-    et les autres peuvent les réserver sans que tu le saches.
-  </p>
-  <p style="font-size: 16px; line-height: 1.5;">Clique sur le bouton pour choisir ton mot de passe :</p>
-  <p style="text-align: center; margin: 32px 0;">
-    <a href="{{ .ConfirmationURL }}"
-       style="background: #6A3F86; color: #ffffff; padding: 14px 28px; border-radius: 8px; text-decoration: none; font-size: 16px; font-weight: bold;">
-      Choisir mon mot de passe
-    </a>
-  </p>
-  <p style="font-size: 14px; color: #6B6275;">
-    Ensuite, connecte-toi avec ton adresse ({{ .Email }}) et ce mot de passe.
-    Si tu ne t'attendais pas à cet e-mail, tu peux l'ignorer.
-  </p>
-</div>
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light only">
+<title>Tu es invité(e) 🎁</title>
+</head>
+<body style="margin:0; padding:0; background-color:#F6F1FA; -webkit-text-size-adjust:100%;">
+  <!-- Aperçu affiché dans la liste des e-mails -->
+  <div style="display:none; max-height:0; overflow:hidden; opacity:0;">Choisis ton mot de passe pour voir les listes et faire la tienne.</div>
+  <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="background-color:#F6F1FA;">
+    <tr>
+      <td align="center" style="padding:32px 16px;">
+        <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="max-width:480px;">
+          <!-- En-tête : icône et nom de l'appli -->
+          <tr>
+            <td align="center" style="padding-bottom:20px;">
+              <img src="https://mere-noel.delamare.eu/icons/icon-192.png" width="64" height="64" alt="" style="display:block; border:0; border-radius:16px;">
+              <div style="font-family:Inter, -apple-system, 'Segoe UI', Arial, sans-serif; font-size:15px; font-weight:700; color:#6A3F86; padding-top:10px; letter-spacing:0.3px;">Mère Noël</div>
+            </td>
+          </tr>
+          <!-- Carte -->
+          <tr>
+            <td style="background-color:#FFFFFF; border-radius:16px; border:1px solid #EEE6F4; padding:32px 28px; font-family:Inter, -apple-system, 'Segoe UI', Arial, sans-serif; color:#2B2233;">
+              <h1 style="margin:0 0 16px; font-size:23px; line-height:1.25; font-weight:800; color:#2B2233;">Tu es invité(e) 🎁</h1>
+              <p style="margin:0 0 12px; font-size:16px; line-height:1.55; color:#4A4152;">Quelqu'un t'a ajouté(e) sur <strong style="color:#2B2233;">Mère Noël</strong>, l'appli où chacun note ses envies.</p>
+              <p style="margin:0 0 12px; font-size:16px; line-height:1.55; color:#4A4152;">Tu pourras faire ta liste et réserver des cadeaux pour les autres, <strong style="color:#2B2233;">sans qu'ils le sachent</strong>.</p>
+              <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="margin:28px 0;">
+                <tr>
+                  <td align="center">
+                    <a href="{{ .ConfirmationURL }}" style="display:inline-block; background-color:#6A3F86; color:#FFFFFF; font-size:17px; font-weight:700; text-decoration:none; padding:16px 32px; border-radius:12px;">Choisir mon mot de passe</a>
+                  </td>
+                </tr>
+              </table>
+              <p style="margin:0; font-size:14px; line-height:1.5; color:#6B6275;">Ensuite, tu te connecteras avec ton adresse <strong>{{ .Email }}</strong> et ce mot de passe.</p>
+              <p style="margin:24px 0 0; padding-top:20px; border-top:1px solid #EEE6F4; font-size:13px; line-height:1.5; color:#8A8193;">
+                Le bouton ne marche pas ? Copie ce lien dans ton navigateur :<br>
+                <a href="{{ .ConfirmationURL }}" style="color:#6A3F86; word-break:break-all;">{{ .ConfirmationURL }}</a>
+              </p>
+            </td>
+          </tr>
+          <!-- Pied -->
+          <tr>
+            <td align="center" style="padding:20px 12px 0; font-family:Inter, -apple-system, 'Segoe UI', Arial, sans-serif; font-size:12px; line-height:1.5; color:#8A8193;">
+              Tu ne t'attendais pas à cet e-mail ? Tu peux simplement l'ignorer.<br>
+              <a href="https://mere-noel.delamare.eu" style="color:#8A8193;">mere-noel.delamare.eu</a>
+            </td>
+          </tr>
+        </table>
+      </td>
+    </tr>
+  </table>
+</body>
+</html>

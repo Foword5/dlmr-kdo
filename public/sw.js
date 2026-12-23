@@ -5,7 +5,7 @@
 //   consultation hors connexion (cache kdo-data, vidé par l'appli à la déconnexion).
 //   Les écritures (POST, PATCH, DELETE) ne passent jamais par le cache.
 // Changer VERSION force la réinstallation (ex. si offline.html change).
-const VERSION = 'v3';
+const VERSION = 'v4';
 const DATA = 'kdo-data';
 
 // Clé de cache : l'URL + l'en-tête Accept (un même filtre peut demander un objet ou une liste).

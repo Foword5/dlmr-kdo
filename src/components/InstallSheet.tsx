@@ -39,13 +39,13 @@ function Step({ n, children }: { n: number; children: ReactNode }) {
 
 const STEPS: Record<Platform, ReactNode[]> = {
   ios: [
-    <>Ouvre <b>kdo.delamare.eu</b> dans <b>Safari</b>.</>,
+    <>Ouvre <b>mere-noel.delamare.eu</b> dans <b>Safari</b>.</>,
     <>Appuie sur le bouton <Key icon={<IconSquareArrowUp size={16} />}>Partager</Key>, en bas de l'écran (en haut sur iPad).</>,
     <>Fais défiler et choisis <Key icon={<IconSquarePlus size={16} />}>Sur l'écran d'accueil</Key>.</>,
     <>Appuie sur <Key>Ajouter</Key>, en haut à droite.</>,
   ],
   android: [
-    <>Ouvre <b>kdo.delamare.eu</b> dans <b>Chrome</b>.</>,
+    <>Ouvre <b>mere-noel.delamare.eu</b> dans <b>Chrome</b>.</>,
     <>Appuie sur le menu <Key icon={<IconDotsVertical size={16} />} /> (trois points), en haut à droite.</>,
     <>Choisis <Key>Ajouter à l'écran d'accueil</Key> (ou <Key>Installer l'application</Key>).</>,
     <>Confirme avec <Key>Installer</Key>.</>,
@@ -87,7 +87,7 @@ export default function InstallSheet({ opened, onClose }: { opened: boolean; onC
 
         <Box p="sm" style={{ borderRadius: 8, backgroundColor: colors.soft }}>
           <Text size="sm" style={{ color: colors.softText }}>
-            Ensuite, ouvre l'appli depuis l'icône 🎁 « Liste de cadeaux » sur ton écran d'accueil.
+            Ensuite, ouvre l'appli depuis l'icône 🎁 « Mère Noël » sur ton écran d'accueil.
           </Text>
         </Box>
       </Stack>

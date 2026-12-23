@@ -4,7 +4,7 @@
   // https://supabase.com/docs/guides/local-development/cli/config
   // A string used to distinguish different Supabase projects on the same host. Defaults to the
   // working directory name when running `supabase init`.
-  "project_id": "dlmr-kdo",
+  "project_id": "mere-noel",
 
   "api": {
     "enabled": true,
@@ -282,12 +282,16 @@
       //   "sender_name": "Admin"
       // },
 
-      // E-mail d'invitation en français (à recopier dans le dashboard pour le Cloud :
-      // Authentication › Emails › Invite user).
+      // E-mails en français (à recopier dans le dashboard pour le Cloud :
+      // Authentication › Emails › Invite user / Reset password).
       "template": {
         "invite": {
-          "subject": "Ta liste de cadeaux t'attend 🎁",
+          "subject": "Ta liste de cadeaux t'attend sur Mère Noël 🎁",
           "content_path": "./supabase/templates/invite.html"
+        },
+        "recovery": {
+          "subject": "Ton nouveau mot de passe 🔑",
+          "content_path": "./supabase/templates/recovery.html"
         }
       },
 
