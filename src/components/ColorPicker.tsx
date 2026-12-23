@@ -29,7 +29,7 @@ export default function ColorPicker({ value, onChange }: Props) {
               height: 48,
               borderRadius: 24,
               backgroundColor: 'var(--kdo-accent)',
-              color: '#fff',
+              color: 'var(--kdo-on-accent)',
               display: 'flex',
               alignItems: 'center',
               justifyContent: 'center',

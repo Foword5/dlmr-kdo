@@ -151,6 +151,7 @@ export default function PersonListPage() {
           <SegmentedControl
             fullWidth
             color="var(--kdo-accent)"
+            className="kdo-accent-sc"
             style={{ flex: 1 }}
             value={sort}
             onChange={(v) => setSort(v as ListSort)}
