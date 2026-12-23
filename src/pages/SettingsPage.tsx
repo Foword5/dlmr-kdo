@@ -8,8 +8,9 @@ import { supabase } from '../lib/supabase';
 import { errorMessage } from '../lib/gift';
 import PersonAvatar from '../components/PersonAvatar';
 import PersonDrawer from '../components/PersonDrawer';
-
+import InviteCard from '../components/InviteCard';
 import { useOnline } from '../lib/useOnline';
+
 export default function SettingsPage() {
   const me = useMe();
   const online = useOnline();
@@ -64,6 +65,8 @@ export default function SettingsPage() {
           </Stack>
         </form>
       </Card>}
+
+      {online && <InviteCard />}
 
       <Button
         variant="default"
