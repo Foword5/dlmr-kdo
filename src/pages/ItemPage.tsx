@@ -6,7 +6,7 @@ import { IconExternalLink } from '@tabler/icons-react';
 import { useMe, useSession } from '../auth/SessionProvider';
 import { supabase } from '../lib/supabase';
 import { commentsQuery, itemQuery } from '../lib/queries';
-import { canEditItem, errorMessage, ideaLabel, reservationAlert } from '../lib/gift';
+import { canEditItem, errorMessage, ideaLabel, reservationAlert, updatedLabel } from '../lib/gift';
 import type { GiftComment, ItemWithReservation } from '../lib/types';
 import BackLink from '../components/BackLink';
 import ItemDrawer from '../components/ItemDrawer';
@@ -135,6 +135,7 @@ export default function ItemPage() {
           {item.category && <Text c="dimmed" size="sm" fw={600} tt="uppercase">{item.category}</Text>}
           <Title order={1} style={{ overflowWrap: 'anywhere' }}>{item.title}</Title>
           {item.priority && <Group><PriorityBadge priority={item.priority} /></Group>}
+          <Text c="dimmed" size="sm">Mis à jour le {updatedLabel(item, true)}</Text>
         </Stack>
       </div>
 

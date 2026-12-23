@@ -1,6 +1,7 @@
 import { Group, Stack, Text, Title } from '@mantine/core';
 import { IconLink } from '@tabler/icons-react';
 import PriorityBadge from './PriorityBadge';
+import { updatedLabel } from '../lib/gift';
 import type { Item } from '../lib/types';
 
 /** « laredoute.fr » à partir de l'adresse complète du lien. */
@@ -44,6 +45,7 @@ export default function ItemSummary({ item, showCategory = false, showLink = tru
           <Text size="sm" truncate>Lien : {siteName(item.url)}</Text>
         </Group>
       )}
+      <Text c="dimmed" size="xs">Mis à jour {updatedLabel(item)}</Text>
     </Stack>
   );
 }
