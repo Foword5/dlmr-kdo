@@ -1,0 +1,55 @@
+# Sauvegarde de la base Supabase Cloud + anti-pause.
+# Le dump se connecte à la base : ça compte comme de l'activité, donc le projet
+# gratuit n'est pas mis en pause (pause après ~7 jours sans activité).
+# Les sauvegardes sont chiffrées (elles contiennent les e-mails des comptes)
+# et stockées comme artefacts GitHub pendant 90 jours, jamais dans le dépôt.
+# Secrets requis (Settings › Secrets and variables › Actions) : voir docs/EXPLOITATION.md
+name: Sauvegarde base
+
+on:
+  schedule:
+    - cron: '17 3 */3 * *' # tous les 3 jours, 03:17 UTC
+  workflow_dispatch: {}
+
+permissions:
+  contents: read
+
+jobs:
+  backup:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      SUPABASE_DB_URL: ${{ secrets.SUPABASE_DB_URL }}
+      BACKUP_PASSPHRASE: ${{ secrets.BACKUP_PASSPHRASE }}
+    steps:
+      - name: Vérifier les secrets
+        run: |
+          test -n "$SUPABASE_DB_URL" || { echo "::error::Secret SUPABASE_DB_URL manquant"; exit 1; }
+          test -n "$BACKUP_PASSPHRASE" || { echo "::error::Secret BACKUP_PASSPHRASE manquant"; exit 1; }
+
+      - name: Dump (schémas public + private complets, données des comptes)
+        run: |
+          mkdir -p backup
+          # pg_dump doit être d'une version >= celle du serveur Supabase (17)
+          dump() { docker run --rm -e PGURL="$SUPABASE_DB_URL" postgres:17 sh -c "pg_dump \"\$PGURL\" $*"; }
+          dump --no-owner --schema=public --schema=private > backup/public.sql
+          dump --data-only --schema=auth --table=auth.users --table=auth.identities > backup/auth.sql
+          test -s backup/public.sql && test -s backup/auth.sql
+          ls -la backup
+
+      - name: Chiffrer
+        run: |
+          name="kdo-$(date -u +%Y-%m-%d)"
+          tar -czf - -C backup . \
+            | gpg --batch --yes --pinentry-mode loopback --passphrase "$BACKUP_PASSPHRASE" \
+                  --symmetric --cipher-algo AES256 -o "$name.tar.gz.gpg"
+          rm -rf backup
+          echo "BACKUP_NAME=$name" >> "$GITHUB_ENV"
+
+      - name: Stocker
+        uses: actions/upload-artifact@v4
+        with:
+          name: ${{ env.BACKUP_NAME }}
+          path: ${{ env.BACKUP_NAME }}.tar.gz.gpg
+          retention-days: 90
+          if-no-files-found: error

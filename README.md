@@ -22,4 +22,5 @@ Comptes de test (local uniquement) : `marie@local.test`, `paul@local.test`, `lea
 
 - [docs/BESOINS.md](docs/BESOINS.md) : fonctionnalités, schéma de base de données et règles RLS
 - [docs/DESIGN.md](docs/DESIGN.md) : charte visuelle et règles d'ergonomie
+- [docs/EXPLOITATION.md](docs/EXPLOITATION.md) : sauvegarde, restauration et anti-pause de Supabase
 - [CLAUDE.md](CLAUDE.md) : stack, contraintes techniques, déploiement et plan d'action

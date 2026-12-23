@@ -69,8 +69,8 @@ Cloudflare Workers (projet `kdo`), connecté au dépôt GitHub (Workers & Pages 
 
 ## Exploitation
  
-- Plan gratuit Supabase : pas de restauration point-in-time → prévoir un `pg_dump` régulier.
-- Un projet gratuit inactif est mis en pause au bout d'environ une semaine → prévoir un ping planifié si l'usage est rare.
+- Plan gratuit Supabase : pas de restauration point-in-time, et pause d'un projet inactif au bout d'environ une semaine.
+- Les deux sont couverts par le workflow GitHub `.github/workflows/backup.yml` (tous les 3 jours : `pg_dump` chiffré en artefact 90 jours, la connexion compte comme activité). Secrets, restauration : **[docs/EXPLOITATION.md](docs/EXPLOITATION.md)**.
  
 ## Plan d'action
  
@@ -81,7 +81,7 @@ Cloudflare Workers (projet `kdo`), connecté au dépôt GitHub (Workers & Pages 
 5. [x] Scaffolder le front : `npm create vite@latest -- --template react-ts`, client Supabase, routing, garde d'auth
 6. [x] Écrans : connexion, ma liste, listes des autres + réservation (MVP)
 7. [ ] Pousser le dépôt sur GitHub, connecter Cloudflare Workers, brancher `kdo.delamare.eu`, premier déploiement
-8. [ ] Sauvegarde et anti-pause
+8. [ ] Sauvegarde et anti-pause (workflow prêt ; reste à créer les secrets GitHub après l'étape 2)
  
 ## Développement local
 
