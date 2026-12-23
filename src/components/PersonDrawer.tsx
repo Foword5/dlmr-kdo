@@ -60,7 +60,8 @@ export default function PersonDrawer({ opened, onClose, person, onDeleted }: Pro
   async function remove() {
     if (!person) return;
     setBusy('delete');
-    // La RLS refuse sans erreur (0 ligne) si la liste contient des cadeaux.
+    // Fiche sans compte : supprimée avec tous ses cadeaux (réservations et
+    // commentaires compris). La RLS refuse (0 ligne) une fiche rattachée à un compte.
     const { data, error } = await supabase.from('person').delete().eq('id', person.id).select('id');
     setBusy(null);
     if (error) return notifications.show({ color: 'red', message: errorMessage(error) });
@@ -68,10 +69,10 @@ export default function PersonDrawer({ opened, onClose, person, onDeleted }: Pro
       setConfirmDelete(false);
       return notifications.show({
         color: 'red',
-        message: `Impossible : la liste de ${person.display_name} contient des cadeaux.`,
+        message: `Impossible : ${person.display_name} a un compte.`,
       });
     }
-    notifications.show({ message: `La fiche de ${person.display_name} a été supprimée.` });
+    notifications.show({ message: `La liste de ${person.display_name} a été supprimée.` });
     onClose();
     onDeleted?.();
     await refreshPeople();
@@ -108,7 +109,10 @@ export default function PersonDrawer({ opened, onClose, person, onDeleted }: Pro
 
         {canDelete && (confirmDelete ? (
           <Stack gap="xs">
-            <Text size="sm" ta="center">Supprimer la fiche de {person.display_name} ?</Text>
+            <Text size="sm" ta="center">
+              Supprimer la liste de {person.display_name} ? Tous ses cadeaux, réservations et
+              commentaires seront supprimés.
+            </Text>
             <Button h={48} fullWidth color="red" loading={busy === 'delete'} onClick={remove}>
               Oui, supprimer
             </Button>
@@ -116,7 +120,7 @@ export default function PersonDrawer({ opened, onClose, person, onDeleted }: Pro
           </Stack>
         ) : (
           <Button h={44} fullWidth variant="subtle" color="red" onClick={() => setConfirmDelete(true)}>
-            Supprimer la fiche de {person.display_name}
+            Supprimer la liste de {person.display_name}
           </Button>
         ))}
       </Stack>

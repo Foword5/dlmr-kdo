@@ -97,6 +97,15 @@ export function errorMessage(e: unknown): string {
   return 'Une erreur est survenue.';
 }
 
+const shortDateFmt = new Intl.DateTimeFormat('fr-FR', { month: '2-digit', year: 'numeric' });
+const longDateFmt = new Intl.DateTimeFormat('fr-FR', { day: 'numeric', month: 'long', year: 'numeric' });
+
+/** Dernière mise à jour du contenu : « 12/2026 » (cartes) ou « 23 décembre 2026 » (fiche). */
+export function updatedLabel(item: Item, long = false): string {
+  const date = new Date(item.content_updated_at ?? item.created_at);
+  return (long ? longDateFmt : shortDateFmt).format(date);
+}
+
 /** Le cadeau est-il modifiable / retirable par moi ? (même règle que la RLS) */
 export function canEditItem(item: Item, meId: string): boolean {
   return item.created_by === meId || (item.created_by === null && item.person_id !== meId);

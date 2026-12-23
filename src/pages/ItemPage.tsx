@@ -1,12 +1,12 @@
 import { useCallback, useEffect, useState } from 'react';
-import { useParams } from 'react-router-dom';
+import { useNavigate, useParams } from 'react-router-dom';
 import { Anchor, Button, Card, Center, Divider, Group, Loader, Stack, Text, Textarea, Title } from '@mantine/core';
 import { notifications } from '@mantine/notifications';
 import { IconExternalLink } from '@tabler/icons-react';
 import { useMe, useSession } from '../auth/SessionProvider';
 import { supabase } from '../lib/supabase';
 import { commentsQuery, itemQuery } from '../lib/queries';
-import { canEditItem, errorMessage, ideaLabel, reservationAlert } from '../lib/gift';
+import { canEditItem, errorMessage, ideaLabel, reservationAlert, updatedLabel } from '../lib/gift';
 import type { GiftComment, ItemWithReservation } from '../lib/types';
 import BackLink from '../components/BackLink';
 import ItemDrawer from '../components/ItemDrawer';
@@ -26,6 +26,7 @@ export default function ItemPage() {
   const online = useOnline();
   const accent = useAccent();
   const { itemId } = useParams();
+  const navigate = useNavigate();
   const { peopleById } = useSession();
   const { refreshReservations } = useMyReservations();
   const [item, setItem] = useState<ItemWithReservation | null | undefined>(undefined);
@@ -33,6 +34,8 @@ export default function ItemPage() {
   const [busy, setBusy] = useState(false);
   const [editing, setEditing] = useState(false);
   const [removing, setRemoving] = useState(false);
+  const [confirmDelete, setConfirmDelete] = useState(false);
+  const [deleting, setDeleting] = useState(false);
   const [newComment, setNewComment] = useState('');
   const [sending, setSending] = useState(false);
 
@@ -111,6 +114,20 @@ export default function ItemPage() {
 
   const reserver = r ? peopleById.get(r.reserved_by) : undefined;
 
+  /** Idée : vraie suppression, sans demander pourquoi (réservation et commentaires partent avec). */
+  async function deleteIdea() {
+    if (!item) return;
+    setDeleting(true);
+    const { data, error } = await supabase.from('item').delete().eq('id', item.id).select('id');
+    setDeleting(false);
+    if (error || !data?.length) {
+      return notifications.show({ color: 'red', message: error ? errorMessage(error) : 'Suppression impossible.' });
+    }
+    notifications.show({ message: `« ${item.title} » a été supprimé.` });
+    await refreshReservations();
+    navigate(`/listes/${item.person_id}`, { replace: true });
+  }
+
   const side = (
     <>
       <div>
@@ -119,6 +136,7 @@ export default function ItemPage() {
           {item.category && <Text c="dimmed" size="sm" fw={600} tt="uppercase">{item.category}</Text>}
           <Title order={1} style={{ overflowWrap: 'anywhere' }}>{item.title}</Title>
           {item.priority && <Group><PriorityBadge priority={item.priority} /></Group>}
+          <Text c="dimmed" size="sm">Mis à jour le {updatedLabel(item, true)}</Text>
         </Stack>
       </div>
 
@@ -170,12 +188,30 @@ export default function ItemPage() {
         </Stack>
       </Card>}
 
-      {online && canEdit && active && (
+      {online && canEdit && active && (confirmDelete ? (
+        <Card>
+          <Stack gap="sm">
+            <Text fw={600}>Supprimer « {item.title} » ?</Text>
+            {r && (
+              <Text size="sm" c="dimmed">
+                {reservedByMe ? 'Ta réservation' : `La réservation de ${reserver?.display_name ?? 'quelqu’un'}`} et les
+                commentaires seront supprimés aussi.
+              </Text>
+            )}
+            <Button h={48} color="red" loading={deleting} onClick={deleteIdea}>Oui, supprimer</Button>
+            <Button h={44} variant="subtle" onClick={() => setConfirmDelete(false)}>Annuler</Button>
+          </Stack>
+        </Card>
+      ) : (
         <Group grow gap="sm">
           <Button variant="light" h={48} onClick={() => setEditing(true)}>Modifier</Button>
-          <Button variant="default" h={48} onClick={() => setRemoving(true)}>Retirer</Button>
+          {isIdea ? (
+            <Button variant="default" h={48} onClick={() => setConfirmDelete(true)}>Supprimer</Button>
+          ) : (
+            <Button variant="default" h={48} onClick={() => setRemoving(true)}>Retirer</Button>
+          )}
         </Group>
-      )}
+      ))}
 
       {!isMine && (
         <>
