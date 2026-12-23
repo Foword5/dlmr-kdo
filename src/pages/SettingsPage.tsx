@@ -88,7 +88,9 @@ export default function SettingsPage() {
       )}
 
       <Button
-        variant="default"
+        variant="light"
+        color="red"
+        className="kdo-danger"
         h={52}
         leftSection={<IconLogout size={20} />}
         onClick={() => supabase.auth.signOut()}

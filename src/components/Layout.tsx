@@ -95,6 +95,10 @@ function TopTab({ to, label, Icon, active, alert }: {
   );
 }
 
+// Marge sous la barre du bas (iPhone, appli installée) : un tiers de la zone
+// du geste d'accueil suffit, la zone entière laissait un trop grand vide.
+const BOTTOM_GAP = 'calc(env(safe-area-inset-bottom, 0px) / 3)';
+
 export default function Layout() {
   const me = useMe();
   const { pathname } = useLocation();
@@ -128,7 +132,7 @@ export default function Layout() {
   return (
     <AppShell
       header={{ height: 64, collapsed: !desktop }}
-      footer={{ height: 'calc(60px + env(safe-area-inset-bottom, 0px))', collapsed: desktop }}
+      footer={{ height: `calc(60px + ${BOTTOM_GAP})`, collapsed: desktop }}
       padding={0}
     >
       {desktop && (
@@ -146,12 +150,20 @@ export default function Layout() {
       )}
       <AppShell.Main style={{ paddingTop: desktop ? undefined : 'env(safe-area-inset-top, 0px)' }}>
         {!online && <OfflineBanner />}
-        <Box maw={{ base: 480, md: 1200 }} mx="auto" px={{ base: 20, md: 32 }} py={{ base: 20, md: 28 }}>
+        <Box
+          maw={{ base: 480, md: 1200 }}
+          mx="auto"
+          px={{ base: 20, md: 32 }}
+          pt={{ base: 20, md: 28 }}
+          // Téléphone : marge du bas qui inclut la zone du geste d'accueil, pour que
+          // la barre du bas ne recouvre jamais le dernier élément (appli installée).
+          pb={desktop ? 28 : 'calc(24px + env(safe-area-inset-bottom, 0px))'}
+        >
           <Outlet context={{ myReservations, refreshReservations } satisfies LayoutContext} />
         </Box>
       </AppShell.Main>
       {!desktop && (
-        <AppShell.Footer style={{ backgroundColor: colors.surface, borderColor: colors.border, paddingBottom: 'env(safe-area-inset-bottom, 0px)' }}>
+        <AppShell.Footer style={{ backgroundColor: colors.surface, borderColor: colors.border, paddingBottom: BOTTOM_GAP }}>
           <Group h={60} gap={0} maw={480} mx="auto" wrap="nowrap" component="nav" aria-label="Navigation">
             {tabs.map((t) => <Tab key={t.to} {...t} />)}
           </Group>
