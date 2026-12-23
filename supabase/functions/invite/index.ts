@@ -1,12 +1,12 @@
-// Inviter quelqu'un par e-mail : crée (ou reprend) sa fiche `person`, envoie
-// l'e-mail d'invitation Supabase et rattache le nouveau compte à la fiche.
+// Inviter quelqu'un par e-mail (depuis les Paramètres) : envoie l'e-mail
+// d'invitation Supabase, rien d'autre. La fiche `person` n'est pas créée ici :
+// à sa première connexion, l'invité passe par « Qui es-tu ? » (choisir une
+// liste sans compte ou créer la sienne).
 //
 // Tourne sur Supabase (Edge Function) : la clé admin y est fournie
 // automatiquement par Supabase, elle n'apparaît jamais dans le front ni le dépôt.
 //
-// Corps attendu (POST, JSON) :
-//   { email, redirect_to, display_name, avatar? }  → nouvelle personne
-//   { email, redirect_to, person_id }              → fiche existante sans compte
+// Corps attendu (POST, JSON) : { email, redirect_to }
 import { createClient } from 'npm:@supabase/supabase-js@2';
 
 const CORS = {
@@ -16,7 +16,6 @@ const CORS = {
 };
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-const AVATAR_RE = /^[a-z0-9_-]+\.(png|jpg|webp|svg)$/;
 
 function reply(status: number, body: Record<string, unknown>) {
   return new Response(JSON.stringify(body), {
@@ -67,44 +66,15 @@ Deno.serve(async (req) => {
   const redirectTo = typeof body.redirect_to === 'string' ? body.redirect_to : undefined;
   if (!EMAIL_RE.test(email)) return reply(400, { code: 'invalid_email' });
 
-  // 1. La fiche : existante (sans compte) ou nouvelle.
-  let personId: string;
-  let displayName: string;
-  let created = false;
-  if (typeof body.person_id === 'string') {
-    const { data: p } = await admin.from('person').select('id, display_name, user_id').eq('id', body.person_id).maybeSingle();
-    if (!p) return reply(404, { code: 'person_not_found' });
-    if (p.user_id) return reply(409, { code: 'already_linked' });
-    personId = p.id;
-    displayName = p.display_name;
-  } else {
-    displayName = String(body.display_name ?? '').trim();
-    const avatar = typeof body.avatar === 'string' ? body.avatar : null;
-    if (!displayName) return reply(400, { code: 'invalid_name' });
-    if (avatar && !AVATAR_RE.test(avatar)) return reply(400, { code: 'invalid_avatar' });
-    const { data: p, error } = await admin.from('person').insert({ display_name: displayName, avatar }).select('id').single();
-    if (error) return reply(500, { code: 'insert_failed', message: error.message });
-    personId = p.id;
-    created = true;
-  }
-
-  // 2. L'invitation (crée le compte et envoie l'e-mail).
-  const { data: invited, error: inviteError } = await admin.auth.admin.inviteUserByEmail(email, {
-    redirectTo,
-    data: { display_name: displayName },
-  });
-  if (inviteError || !invited?.user) {
-    if (created) await admin.from('person').delete().eq('id', personId);
-    const exists = inviteError?.code === 'email_exists' || inviteError?.status === 422;
+  const { error: inviteError } = await admin.auth.admin.inviteUserByEmail(email, { redirectTo });
+  if (inviteError) {
+    const exists = inviteError.code === 'email_exists' || inviteError.status === 422;
+    if (!exists) console.error('invite: envoi impossible', inviteError);
     return reply(exists ? 409 : 500, {
-      code: exists ? 'email_exists' : (inviteError?.code ?? 'invite_failed'),
-      message: inviteError?.message,
+      code: exists ? 'email_exists' : (inviteError.code ?? 'invite_failed'),
+      message: inviteError.message,
     });
   }
 
-  // 3. Rattachement : le nouveau compte arrive directement sur sa liste.
-  const { error: linkError } = await admin.from('person').update({ user_id: invited.user.id }).eq('id', personId);
-  if (linkError) return reply(500, { code: 'link_failed', message: linkError.message });
-
-  return reply(200, { person_id: personId });
+  return reply(200, { ok: true });
 });

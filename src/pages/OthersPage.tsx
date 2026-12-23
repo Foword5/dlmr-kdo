@@ -91,7 +91,7 @@ export default function OthersPage() {
       })}
 
       {online && <Button variant="light" leftSection={<IconUserPlus size={20} />} h={48} onClick={() => setAdding(true)}>
-        Ajouter quelqu'un
+        Créer une liste
       </Button>}
 
       <PersonDrawer opened={adding} onClose={() => setAdding(false)} />

@@ -23,8 +23,8 @@ Petite app web familiale pour gérer des listes de cadeaux. Usage privé : quelq
  
 ## Authentification
  
-- Inscriptions publiques **désactivées** dans Supabase. Les comptes sont créés par **invitation** : depuis l'appli (« Ajouter quelqu'un › Inviter par e-mail », ou « Inviter X par e-mail » sur une fiche sans compte) ou depuis le dashboard.
-- Invitation depuis l'appli = **Edge Function `supabase/functions/invite`** : vérifie que l'appelant est connecté et rattaché à une fiche, crée (ou reprend) la fiche `person`, appelle `auth.admin.inviteUserByEmail` puis rattache le compte à la fiche. La clé admin est fournie à la fonction par Supabase (jamais dans le front ni le dépôt). `verify_jwt = false` (le jeton est vérifié dans la fonction).
+- Inscriptions publiques **désactivées** dans Supabase. Les comptes sont créés par **invitation** : depuis l'appli (**Paramètres › Inviter quelqu'un**, juste une adresse e-mail) ou depuis le dashboard. « Créer une liste » (écran Les autres) crée seulement une fiche sans compte, jamais d'invitation.
+- Invitation depuis l'appli = **Edge Function `supabase/functions/invite`** : vérifie que l'appelant est connecté et rattaché à une fiche, puis appelle `auth.admin.inviteUserByEmail`. Elle ne crée ni ne rattache aucune fiche : à sa première connexion, l'invité passe par « Qui es-tu ? » (choisir une liste sans compte ou créer la sienne). Clé admin : `SUPABASE_SECRET_KEYS` en priorité (l'ancienne `service_role` peut être désactivée sur le Cloud). La clé admin est fournie à la fonction par Supabase (jamais dans le front ni le dépôt). `verify_jwt = false` (le jeton est vérifié dans la fonction).
   - Déploiement (une fois, puis à chaque modification de la fonction) : `npx supabase login`, `npx supabase link --project-ref <ref>`, `npx supabase functions deploy invite --no-verify-jwt`.
   - E-mail d'invitation en français : `supabase/templates/invite.html` (sujet « Ta liste de cadeaux t'attend 🎁 »), appliqué en local par `config.jsonc` ; à recopier dans le dashboard Cloud (Authentication › Emails › Invite user).
 - Email + mot de passe (magic link possible).
