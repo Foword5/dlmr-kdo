@@ -15,7 +15,8 @@ import { ReloadWhenBackOnline } from './components/OfflineScreen';
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
     <MantineProvider theme={theme} cssVariablesResolver={cssVariablesResolver} defaultColorScheme="auto">
-      <Notifications position="top-center" />
+      {/* Messages de confirmation : disparaissent au bout de 2 s (4 s par défaut). */}
+      <Notifications position="top-center" autoClose={2000} />
       <ReloadWhenBackOnline />
       <BrowserRouter>
         <SessionProvider>

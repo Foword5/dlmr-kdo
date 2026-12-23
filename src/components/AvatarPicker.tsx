@@ -13,6 +13,7 @@ interface Props {
 }
 
 const cell = (active: boolean): React.CSSProperties => ({
+  position: 'relative',
   aspectRatio: '1',
   borderRadius: 8,
   overflow: 'hidden',
@@ -68,7 +69,12 @@ export default function AvatarPicker({ value, onChange, name }: Props) {
           aria-label={`Image ${file.replace('.svg', '')}`}
           style={cell(value === file)}
         >
-          <img src={avatarUrl(file)} alt="" width="100%" height="100%" style={{ display: 'block' }} />
+          {/* Image posée sur toute la case : Safari (iPhone) décalait l'image dans le bouton. */}
+          <img
+            src={avatarUrl(file)}
+            alt=""
+            style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', objectFit: 'cover', display: 'block' }}
+          />
         </UnstyledButton>
       ))}
       <UnstyledButton
