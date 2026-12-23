@@ -29,7 +29,7 @@ Chaque membre de la famille a **une liste de Noël permanente** (pas de date de 
 - Les comptes sont toujours créés par **invitation** (pas d'inscription publique) :
   - depuis l'appli, par n'importe quel membre : **Paramètres › Inviter quelqu'un**, on saisit juste l'adresse e-mail ;
   - ou depuis le dashboard Supabase ;
-  - dans les deux cas, l'invité reçoit un e-mail, choisit son mot de passe puis passe par « Qui êtes-vous ? » : il choisit sa fiche s'il en a déjà une (ex. Mamie : les idées déjà proposées lui restent cachées) ou crée la sienne.
+  - dans les deux cas, l'invité reçoit un e-mail, choisit son mot de passe puis passe par « Qui êtes-vous ? » : iel choisit sa fiche s'iel en a déjà une (ex. Mamie : les idées déjà proposées lui restent cachées) ou crée la sienne.
 - Créer une liste (« Créer une liste ») ne crée qu'une **personne sans compte**, jamais d'invitation.
 
 ### Couleur de la liste
@@ -80,7 +80,7 @@ Le propriétaire ne sait jamais si le cadeau est réservé : le comportement est
 | Cas | Pour les autres (non réservant) | Pour celui qui a réservé |
 |---|---|---|
 | **« On me l'a offert »** | Disparaît | Disparaît aussi, sans pastille (on considère que c'est lui qui l'a offert) |
-| **« Je n'en veux plus »** | Disparaît | Pastille : « Paul ne le veut plus » → il libère ou garde sa réservation (déjà acheté…) |
+| **« Je n'en veux plus »** | Disparaît | Pastille : « Paul ne le veut plus » → iel libère ou garde sa réservation (déjà acheté…) |
 
 Une idée (créée par un autre, ou proposition anonyme) se **supprime** directement, sans demander pourquoi : par son auteur, ou par tout le monde sauf le propriétaire pour une proposition. Sa réservation et ses commentaires partent avec elle (le réservant est prévenu sur l'écran de confirmation).
 

@@ -51,7 +51,7 @@ export default function InviteCard() {
       <form onSubmit={(e) => { e.preventDefault(); void invite(); }}>
         <Stack gap="sm">
           <SectionTitle icon={IconUserPlus}>Inviter quelqu'un</SectionTitle>
-          <Text c="dimmed" size="sm">Elle recevra un e-mail pour choisir son mot de passe.</Text>
+          <Text c="dimmed" size="sm">Iel recevra un e-mail pour choisir son mot de passe.</Text>
           <Group gap="xs" wrap="nowrap" align="flex-start">
             <TextInput
               style={{ flex: 1 }}

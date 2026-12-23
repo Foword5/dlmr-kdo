@@ -14,7 +14,7 @@ export type ReservationAlert = 'modified' | 'unwanted' | null;
 /**
  * Pastille pour celui qui a réservé :
  * - « modifié » si le contenu a changé depuis la dernière validation ;
- * - « n'en veut plus » si le cadeau a été retiré, tant qu'il n'a pas choisi
+ * - « n'en veut plus » si le cadeau a été retiré, tant qu'iel n'a pas choisi
  *   de garder sa réservation (« Je le garde » valide la réservation).
  */
 export function reservationAlert(item: Item, r: Reservation): ReservationAlert {
