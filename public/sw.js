@@ -114,3 +114,33 @@ self.addEventListener('fetch', (event) => {
     })());
   }
 });
+
+// Notifications push (envoyées par les Edge Functions) : { title, body, url }.
+self.addEventListener('push', (event) => {
+  let data = {};
+  try {
+    data = event.data ? event.data.json() : {};
+  } catch {
+    data = { body: event.data?.text() };
+  }
+  event.waitUntil(self.registration.showNotification(data.title ?? 'Liste de cadeaux', {
+    body: data.body ?? '',
+    icon: '/icons/icon-192.png',
+    data: { url: data.url ?? '/' },
+  }));
+});
+
+// Clic sur la notification : on réutilise une fenêtre de l'appli si possible.
+self.addEventListener('notificationclick', (event) => {
+  event.notification.close();
+  const url = new URL(event.notification.data?.url ?? '/', self.location.origin).href;
+  event.waitUntil((async () => {
+    const windows = await self.clients.matchAll({ type: 'window', includeUncontrolled: true });
+    const win = windows.find((w) => new URL(w.url).origin === self.location.origin);
+    if (win) {
+      await win.focus();
+      return win.navigate(url).catch(() => self.clients.openWindow(url));
+    }
+    return self.clients.openWindow(url);
+  })());
+});

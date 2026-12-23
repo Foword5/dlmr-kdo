@@ -104,9 +104,20 @@ Une idée (créée par un autre, ou proposition anonyme) se **supprime** directe
 - Visible et utilisable par tout le monde **sauf le propriétaire de la liste** (même si c'est lui qui a créé le cadeau).
 - Pas de modification ; suppression par l'auteur.
 
-## 7. Pastilles (« notifs » dans l'appli)
+## 7. Pastilles et notifications
 
-Pas d'e-mail ni de push : de simples pastilles visibles quand on est dans l'appli.
+Dans l'appli, de simples pastilles. En plus, **notifications push** sur les appareils où la personne les a activées (Paramètres › Notifications ; sur iPhone, seulement une fois l'appli ajoutée à l'écran d'accueil) :
+
+| Notification | Qui la reçoit | Quand |
+|---|---|---|
+| Cadeau réservé **modifié** | Le réservant | Dès l'enregistrement de la modification |
+| Cadeau réservé **retiré** « je n'en veux plus » (« on me l'a offert » : rien) | Le réservant | Dès le retrait |
+| « Noël dans un mois » | Tous les comptes | Le 25 novembre |
+| « Ton anniversaire approche » | La personne | Un mois avant son anniversaire (jour et mois saisis dans sa fiche) |
+
+Le propriétaire d'une liste n'apprend jamais, par une notification ou une réponse du serveur, qu'un de ses souhaits est réservé. Une idée supprimée (vraie suppression) ne déclenche pas de notification.
+
+Pastilles :
 
 | Événement | Qui voit la pastille |
 |---|---|
@@ -119,7 +130,7 @@ Calculées à la volée à partir des données (pas de table de notifications). 
 
 ## 8. Hors périmètre (pour l'instant)
 
-Prix, images, listes par événement, cagnottes / participations multiples, e-mails de notification.
+Prix, images, listes par événement, cagnottes / participations multiples, e-mails de notification, notification des nouveaux commentaires.
 
 ## 9. Matrice de visibilité
 

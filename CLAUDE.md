@@ -65,12 +65,14 @@ Cloudflare Workers (projet `kdo`), connecté au dépôt GitHub (Workers & Pages 
 - **Déconnexion = copie `kdo-data` effacée** (elle contient les réservations et commentaires du compte : le compte suivant sur le même téléphone ne doit pas les voir).
 - `public/_headers` : `sw.js` et le manifeste en `no-cache` (sinon les mises à jour tardent).
 - iPhone : `viewport-fit=cover` + marges `env(safe-area-inset-*)` sur la barre du bas (`Layout.tsx`, `BOTTOM_GAP` = un tiers de la zone du geste d'accueil).
+- **Notifications push** (Web Push, sans dépendance côté front) : `src/lib/push.ts`, bouton dans Paramètres (`NotificationsCard`), abonnements dans la table `push_subscription` (un par appareil, enregistré par la RPC `save_push_subscription`). Envoi par les Edge Functions `notify-reservation` (appelée par l'appli après la modification ou le retrait « je n'en veux plus » d'un cadeau ; revérifie tout et ne renvoie rien sur la réservation) et `reminders` (rappels un mois avant Noël et les anniversaires, appelée chaque jour par `.github/workflows/reminders.yml`). Code commun : `supabase/functions/_shared/push.ts`. **Déconnexion = abonnement de l'appareil supprimé** (`signOut()` de `push.ts`). Clés et mise en place : [docs/EXPLOITATION.md](docs/EXPLOITATION.md).
 - Tester : `npm run build && npx vite preview` (le service worker n'est pas actif avec `npm run dev`). Changer `VERSION` dans `sw.js` si `offline.html` ou la liste `SHELL_FILES` change.
 
 ## Exploitation
  
 - Plan gratuit Supabase : pas de restauration point-in-time, et pause d'un projet inactif au bout d'environ une semaine.
 - Les deux sont couverts par le workflow GitHub `.github/workflows/backup.yml` (tous les 3 jours : `pg_dump` chiffré en artefact 90 jours, la connexion compte comme activité). Secrets, restauration : **[docs/EXPLOITATION.md](docs/EXPLOITATION.md)**.
+- Rappels push : workflow `.github/workflows/reminders.yml`, tous les jours (même doc).
  
 ## Plan d'action
  

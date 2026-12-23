@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { Anchor, Button, Group, Stack, Text, TextInput, UnstyledButton } from '@mantine/core';
 import { notifications } from '@mantine/notifications';
 import { supabase } from '../lib/supabase';
+import { signOut } from '../lib/push';
 import { errorMessage } from '../lib/gift';
 import { useSession } from '../auth/SessionProvider';
 import AuthCard from '../components/AuthCard';
@@ -92,7 +93,7 @@ export default function WhoAreYouPage() {
         </Stack>
       )}
       <Text ta="center" mt="lg">
-        <Anchor component="button" type="button" size="sm" c="dimmed" onClick={() => supabase.auth.signOut()}>
+        <Anchor component="button" type="button" size="sm" c="dimmed" onClick={() => void signOut()}>
           Ce n'est pas mon compte : me déconnecter
         </Anchor>
       </Text>
