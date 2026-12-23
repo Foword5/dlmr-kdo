@@ -41,7 +41,7 @@ function Tab({ to, label, Icon, active, alert }: {
         flexDirection: 'column',
         alignItems: 'center',
         justifyContent: 'center',
-        gap: 3,
+        gap: 2,
         color: active ? colors.primary : colors.muted,
         fontWeight: active ? 700 : 500,
       }}
@@ -49,9 +49,9 @@ function Tab({ to, label, Icon, active, alert }: {
       <Indicator disabled={!alert} label={alert} color={colors.badge} size={16} offset={3}>
         <Box
           style={{
-            width: 48,
-            height: 26,
-            borderRadius: 13,
+            width: 44,
+            height: 24,
+            borderRadius: 12,
             display: 'flex',
             alignItems: 'center',
             justifyContent: 'center',
@@ -61,7 +61,7 @@ function Tab({ to, label, Icon, active, alert }: {
           <Icon size={18} stroke={active ? 2 : 1.6} />
         </Box>
       </Indicator>
-      <Text inherit style={{ fontSize: 12.5, lineHeight: 1 }}>{label}</Text>
+      <Text inherit style={{ fontSize: 12, lineHeight: 1 }}>{label}</Text>
     </UnstyledButton>
   );
 }
@@ -95,9 +95,11 @@ function TopTab({ to, label, Icon, active, alert }: {
   );
 }
 
-// Marge sous la barre du bas (iPhone, appli installée) : un tiers de la zone
+// Marge sous la barre du bas (iPhone, appli installée) : un quart de la zone
 // du geste d'accueil suffit, la zone entière laissait un trop grand vide.
-const BOTTOM_GAP = 'calc(env(safe-area-inset-bottom, 0px) / 3)';
+const BOTTOM_GAP = 'calc(env(safe-area-inset-bottom, 0px) / 4)';
+/** Hauteur de la barre du bas, hors marge du geste d'accueil. */
+const BAR_HEIGHT = 52;
 
 export default function Layout() {
   const me = useMe();
@@ -132,7 +134,7 @@ export default function Layout() {
   return (
     <AppShell
       header={{ height: 64, collapsed: !desktop }}
-      footer={{ height: `calc(60px + ${BOTTOM_GAP})`, collapsed: desktop }}
+      footer={{ height: `calc(${BAR_HEIGHT}px + ${BOTTOM_GAP})`, collapsed: desktop }}
       padding={0}
     >
       {desktop && (
@@ -164,7 +166,7 @@ export default function Layout() {
       </AppShell.Main>
       {!desktop && (
         <AppShell.Footer style={{ backgroundColor: colors.surface, borderColor: colors.border, paddingBottom: BOTTOM_GAP }}>
-          <Group h={60} gap={0} maw={480} mx="auto" wrap="nowrap" component="nav" aria-label="Navigation">
+          <Group h={BAR_HEIGHT} gap={0} maw={480} mx="auto" wrap="nowrap" component="nav" aria-label="Navigation">
             {tabs.map((t) => <Tab key={t.to} {...t} />)}
           </Group>
         </AppShell.Footer>
