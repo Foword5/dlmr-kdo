@@ -110,7 +110,7 @@ export default function Layout() {
             to="/parametres"
             label="Paramètres"
             Icon={IconSettings}
-            active={pathname === '/parametres'}
+            active={pathname.startsWith('/parametres')}
           />
         </Group>
       </AppShell.Footer>

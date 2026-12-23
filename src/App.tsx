@@ -11,6 +11,7 @@ import OthersPage from './pages/OthersPage';
 import PersonListPage from './pages/PersonListPage';
 import ItemPage from './pages/ItemPage';
 import SettingsPage from './pages/SettingsPage';
+import ChangePasswordPage from './pages/ChangePasswordPage';
 
 export function FullPageLoader() {
   return (
@@ -41,6 +42,7 @@ export default function App() {
         <Route path="listes/:personId" element={<PersonListPage />} />
         <Route path="cadeau/:itemId" element={<ItemPage />} />
         <Route path="parametres" element={<SettingsPage />} />
+        <Route path="parametres/mot-de-passe" element={<ChangePasswordPage />} />
       </Route>
       <Route path="*" element={<Navigate to="/" replace />} />
     </Routes>
